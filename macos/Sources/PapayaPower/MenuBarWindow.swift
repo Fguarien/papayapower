@@ -184,7 +184,39 @@ struct MenuMacTab: View {
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 10)
             }
+            if !model.peripherals.isEmpty {
+                Divider().padding(.vertical, 2)
+                Text("Bluetooth").font(.system(size: 12, weight: .semibold)).foregroundStyle(.secondary)
+                ForEach(model.peripherals) { PeripheralBars(p: $0) }
+            }
         }
+    }
+}
+
+/// One Bluetooth accessory: a bar per battery (main, or left / right / case for earbuds).
+struct PeripheralBars: View {
+    var p: PeripheralSnapshot
+    var via: String? = nil
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack {
+                Label(via.map { "\(p.name) · via \($0)" } ?? p.name, systemImage: p.symbol)
+                    .font(.system(size: 12, weight: .medium)).lineLimit(1)
+                Spacer()
+                if !p.connected {
+                    Text("not connected").font(.caption2).foregroundStyle(.tertiary)
+                }
+            }
+            HStack(spacing: 6) {
+                ForEach(p.parts, id: \.label) { part in
+                    ValueBar(fraction: part.value / 100,
+                             label: (part.label.isEmpty ? "" : part.label.capitalizedFirst + " ") + "\(Int(part.value.rounded()))%",
+                             tint: Fmt.chargeTint(part.value))
+                }
+            }
+        }
+        .opacity(p.connected ? 1 : 0.6)
     }
 }
 
@@ -420,6 +452,7 @@ struct MenuNetworkTab: View {
                             Label("UPS \(u.name) · \(p.name): \(u.chargePercent.map { "\(Int($0)) %" } ?? "?")",
                                   systemImage: "powerplug").font(.caption)
                         }
+                        ForEach(r.peripherals ?? []) { PeripheralBars(p: $0, via: p.name) }
                     } else {
                         Label("\(p.name) — \(p.error ?? "connecting…")", systemImage: "wifi.exclamationmark")
                             .font(.caption).foregroundStyle(.secondary)
