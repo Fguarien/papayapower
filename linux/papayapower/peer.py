@@ -96,6 +96,11 @@ def ups_json(u: core.UPS) -> dict:
     return d
 
 
+def peripheral_json(p: core.Peripheral) -> dict:
+    """Same keys as PeripheralSnapshot (Swift)."""
+    return _camel(p.to_dict(), {"case_level": "caseLevel"})
+
+
 def readings() -> dict:
     host, _, _ = core.machine_name()
     batteries = [b for b in core.sysfs_batteries() if b.kind == "laptop"]
@@ -109,7 +114,9 @@ def readings() -> dict:
             pass
     return {"host": host, "platform": "Linux " + (core.os_version() or ""), "version": __version__,
             "timestamp": time.time(), "batteries": [battery_json(b) for b in batteries],
-            "ups": [ups_json(u) for u in ups]}
+            "ups": [ups_json(u) for u in ups],
+            "peripherals": [peripheral_json(p) for p in core.peripherals()]
+            if settings.get("peripherals_enabled", True) else []}
 
 
 class _Cache:

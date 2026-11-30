@@ -282,6 +282,32 @@ class DevicePage(Gtk.Box):
         self.raw = b.raw
         self._fill_raw()
 
+    def show_peripheral(self, p: core.Peripheral):
+        """An accessory reports levels only: one gauge per part (main, or left / right)."""
+        parts = p.parts
+        for g, part in zip((self.g1, self.g2), parts[:2] + [None] * (2 - min(2, len(parts)))):
+            if part is None:
+                g.set(None, GREEN)
+                g.caption.set_label("")
+                continue
+            label, v = part
+            g.set(v / 100, _rgb_charge(v))
+            g.caption.set_label(label.capitalize() if label else "Battery level")
+        self._clear(self.overview, self.detail_groups)
+        g = _group("Accessory", [
+            _row("Levels", p.summary), _row("Type", p.type.capitalize()),
+            _row("Paired with", p.host), _row("Bluetooth address", p.id),
+        ])
+        self.overview.add(g)
+        self.detail_groups.append(g)
+        self._clear(self.lifetime, self.lifetime_groups)
+        grp = Adw.PreferencesGroup(title="No lifetime data",
+                                   description="Accessories report a level only: no capacity, cycles or health.")
+        self.lifetime.add(grp)
+        self.lifetime_groups.append(grp)
+        self.raw = {k: str(v) for k, v in p.to_dict().items() if v is not None}
+        self._fill_raw()
+
     def show_ups(self, u: core.UPS):
         self.g1.set(u.charge_percent / 100 if u.charge_percent is not None else None,
                     AMBER if u.on_battery else GREEN)
@@ -415,6 +441,7 @@ class Window(Adw.ApplicationWindow):
         self.history = store.History()
         self.batteries: list[core.Battery] = []
         self.ups: list[core.UPS] = []
+        self.peripherals: list[core.Peripheral] = []
         self.errors: list[str] = []
         self.selected = ("battery", 0)
         self._busy = False
@@ -483,14 +510,15 @@ class Window(Adw.ApplicationWindow):
             batteries, ups, errors = cli.gather(self.settings, ios, [])
             if not ios:
                 batteries += prev_ios
-            GLib.idle_add(self._apply, batteries, ups, errors)
+            GLib.idle_add(self._apply, batteries, ups, errors, cli.accessories(self.settings))
 
         threading.Thread(target=work, daemon=True).start()
 
-    def _apply(self, batteries, ups, errors):
+    def _apply(self, batteries, ups, errors, peripherals=()):
         self._busy = False
         self.spinner.stop()
         self.batteries, self.ups, self.errors = batteries, ups, errors
+        self.peripherals = list(peripherals)
         for b in batteries:
             if b.kind != "peripheral":
                 self.history.auto_save(b, self.settings.get("auto_save", "daily"))
@@ -529,6 +557,13 @@ class Window(Adw.ApplicationWindow):
         for i, u in enumerate(self.ups):
             add("ups", i, "battery-caution-symbolic" if u.on_battery else "ac-adapter-symbolic", u.name,
                 f"{u.charge_percent:.0f} %" if u.charge_percent is not None else u.source)
+        if self.peripherals:
+            header("Bluetooth")
+        bt_icons = {"keyboard": "input-keyboard-symbolic", "mouse": "input-mouse-symbolic",
+                    "trackpad": "input-touchpad-symbolic", "headphones": "audio-headphones-symbolic",
+                    "headset": "audio-headset-symbolic", "gamepad": "input-gaming-symbolic"}
+        for i, p in enumerate(self.peripherals):
+            add("peripheral", i, bt_icons.get(p.type, "bluetooth-symbolic"), p.name, p.summary)
         header("History")
         add("history", 0, "document-open-recent-symbolic", "History", "Saved readings")
         if self.errors:
@@ -556,6 +591,12 @@ class Window(Adw.ApplicationWindow):
             self.title.set_title(b.device_name)
             self.title.set_subtitle(" · ".join(x for x in (b.model, b.os_version) if x))
             self.page.show_battery(b)
+            self.content_tb.set_content(self.page)
+        elif kind == "peripheral":
+            p = self.peripherals[idx]
+            self.title.set_title(p.name)
+            self.title.set_subtitle(f"Bluetooth · {p.host}")
+            self.page.show_peripheral(p)
             self.content_tb.set_content(self.page)
         elif kind == "ups":
             u = self.ups[idx]
@@ -665,6 +706,7 @@ class Window(Adw.ApplicationWindow):
 
         g = Adw.PreferencesGroup(title="Devices")
         switch(g, "ios_enabled", "Look for iPhone and iPad", "Needs libimobiledevice and usbmuxd; trust the computer once over USB")
+        switch(g, "peripherals_enabled", "Read Bluetooth keyboards, mice and headphones", "Through UPower (BlueZ battery levels)")
         spin(g, "refresh_seconds", "Refresh every (s)", 2, 120, 1)
         combo(g, "waybar_format", "Waybar shows", ["percent", "time", "watts", "health"],
               ["Charge (%)", "Time remaining", "Battery power (W)", "Battery health (%)"])
@@ -676,6 +718,7 @@ class Window(Adw.ApplicationWindow):
         switch(g, "notify_enabled", "Send notifications")
         spin(g, "notify_percent", "Laptop battery below (%)", 0, 95, 5)
         spin(g, "notify_ios_percent", "iPhone / iPad below (%) — 0 = off", 0, 95, 5)
+        spin(g, "notify_peripheral_percent", "Bluetooth accessory below (%) — 0 = off", 0, 95, 5)
         switch(g, "notify_ups", "UPS on battery or low")
         page.add(g)
 

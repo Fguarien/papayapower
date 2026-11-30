@@ -24,6 +24,8 @@ DEFAULTS: dict[str, Any] = {
     "notify_percent": 15,
     "notify_ios_percent": 0,
     "notify_ups": True,
+    "peripherals_enabled": True,
+    "notify_peripheral_percent": 15,
     "nut_hosts": "",
     "ios_enabled": True,
     "push_enabled": False,

@@ -9,15 +9,18 @@ public struct PeerReadings: Codable, Sendable {
     public var timestamp: Date
     public var batteries: [BatterySnapshot]
     public var ups: [UPSSnapshot]
+    /// Bluetooth accessories (1.1.0+). Optional: members older than 1.1.0 do not send it.
+    public var peripherals: [PeripheralSnapshot]?
 
     public init(host: String, platform: String, version: String, timestamp: Date = Date(),
-                batteries: [BatterySnapshot], ups: [UPSSnapshot]) {
+                batteries: [BatterySnapshot], ups: [UPSSnapshot], peripherals: [PeripheralSnapshot] = []) {
         self.host = host
         self.platform = platform
         self.version = version
         self.timestamp = timestamp
         self.batteries = batteries
         self.ups = ups
+        self.peripherals = peripherals
     }
 
     public static func decode(_ data: Data) throws -> PeerReadings {

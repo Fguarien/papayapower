@@ -18,7 +18,8 @@ public struct Pushgateway: Sendable {
     }
 
     /// Prometheus text for a set of readings. Pure, so it can be tested.
-    public static func exposition(battery: [BatterySnapshot], ups: [UPSSnapshot]) -> String {
+    public static func exposition(battery: [BatterySnapshot], ups: [UPSSnapshot],
+                                  peripherals: [PeripheralSnapshot] = []) -> String {
         var lines: [String] = []
         var declared = Set<String>()
         func metric(_ name: String, _ help: String, _ labels: [String: String], _ value: Double?) {
@@ -52,6 +53,15 @@ public struct Pushgateway: Sendable {
             metric("papaya_ups_runtime_seconds", "Estimated runtime on battery.", lab, u.runtimeSeconds.map(Double.init))
             metric("papaya_ups_load_percent", "UPS load in percent.", lab, u.loadPercent)
         }
+        // Same accessory paired with two computers: keep the freshest reading only.
+        var seen = Set<String>()
+        for p in peripherals.sorted(by: { $0.timestamp > $1.timestamp }) where seen.insert(p.id).inserted {
+            for part in p.parts {
+                let lab = ["device": p.name, "device_id": p.id, "type": p.type, "host": p.host,
+                           "part": part.label.isEmpty ? "main" : part.label]
+                metric("papaya_peripheral_battery_percent", "Bluetooth accessory battery level in percent.", lab, part.value)
+            }
+        }
         return lines.joined(separator: "\n") + "\n"
     }
 
@@ -62,7 +72,8 @@ public struct Pushgateway: Sendable {
     }
 
     /// PUTs the readings, replacing this instance's previous group. Returns the HTTP status.
-    public func push(battery: [BatterySnapshot], ups: [UPSSnapshot]) async throws -> Int {
+    public func push(battery: [BatterySnapshot], ups: [UPSSnapshot],
+                     peripherals: [PeripheralSnapshot] = []) async throws -> Int {
         let path = "metrics/job/\(pathEscape(job))/instance/\(pathEscape(instance))"
         var req = URLRequest(url: baseURL.appendingPathComponent(path), timeoutInterval: 10)
         req.httpMethod = "PUT"
@@ -71,7 +82,7 @@ public struct Pushgateway: Sendable {
             let token = Data("\(user):\(password)".utf8).base64EncodedString()
             req.setValue("Basic \(token)", forHTTPHeaderField: "Authorization")
         }
-        req.httpBody = Data(Self.exposition(battery: battery, ups: ups).utf8)
+        req.httpBody = Data(Self.exposition(battery: battery, ups: ups, peripherals: peripherals).utf8)
         let (_, resp) = try await URLSession.shared.data(for: req)
         return (resp as? HTTPURLResponse)?.statusCode ?? 0
     }

@@ -9,6 +9,7 @@ import PapayaCore
 //   papaya --metrics    Prometheus exposition (what the app pushes)
 //   papaya --ios        iPhone / iPad batteries (USB and Wi-Fi)
 //   papaya --peers      other computers running PapayaPower (network key: PAPAYA_KEY env)
+//   papaya --bluetooth  Bluetooth accessories only (keyboard, mouse, headphones…)
 
 let args = CommandLine.arguments.dropFirst()
 var nutHosts: [String] = []
@@ -38,10 +39,18 @@ if flags.contains("--peers") {
                     .compactMap { $0 }.joined(separator: " · "))
             }
             for u in p.ups { print("   UPS \(u.name): \(u.chargePercent.map { Format.percent($0, digits: 0) } ?? "?") \(u.status ?? "")") }
+            for d in p.peripherals ?? [] { print("   \(d.name) (\(d.type)): \(d.summary)\(d.connected ? "" : " — not connected")") }
         case .failure(let e):
             print("== \(name) — unreachable: \(e.localizedDescription)")
         }
     }
+    exit(0)
+}
+
+let peripherals = BluetoothPeripherals.read()
+if flags.contains("--bluetooth") {
+    if peripherals.isEmpty { print("No Bluetooth accessory reports a battery level.") }
+    for d in peripherals { print("\(d.name) (\(d.type)): \(d.summary)\(d.connected ? "" : " — not connected")") }
     exit(0)
 }
 
@@ -62,18 +71,19 @@ if flags.contains("--raw") {
     exit(0)
 }
 if flags.contains("--json") {
-    struct Out: Encodable { var battery: BatterySnapshot?; var ios: [BatterySnapshot]; var ups: [UPSSnapshot] }
+    struct Out: Encodable { var battery: BatterySnapshot?; var ios: [BatterySnapshot]; var ups: [UPSSnapshot]
+                            var peripherals: [PeripheralSnapshot] }
     let enc = JSONEncoder()
     enc.outputFormatting = [.prettyPrinted, .sortedKeys]
     enc.dateEncodingStrategy = .iso8601
     var b = battery
     b?.raw = [:]
     let iosSlim = ios.map { var x = $0; x.raw = [:]; return x }
-    print(String(decoding: try enc.encode(Out(battery: b, ios: iosSlim, ups: ups)), as: UTF8.self))
+    print(String(decoding: try enc.encode(Out(battery: b, ios: iosSlim, ups: ups, peripherals: peripherals)), as: UTF8.self))
     exit(0)
 }
 if flags.contains("--metrics") {
-    print(Pushgateway.exposition(battery: [battery].compactMap { $0 } + ios, ups: ups), terminator: "")
+    print(Pushgateway.exposition(battery: [battery].compactMap { $0 } + ios, ups: ups, peripherals: peripherals), terminator: "")
     exit(0)
 }
 
@@ -108,5 +118,10 @@ for u in ups {
     line("Status", u.status)
     line("Runtime", u.runtimeSeconds.map { Format.minutes($0 / 60) })
     line("Load", u.loadPercent.map { Format.percent($0, digits: 0) })
+    print()
+}
+if !peripherals.isEmpty {
+    print("== Bluetooth")
+    for d in peripherals { line(d.name, d.summary + (d.connected ? "" : " (not connected)")) }
     print()
 }

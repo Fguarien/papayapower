@@ -12,7 +12,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 VERSION="$(cat VERSION)"
-BUILD_NO="$(git rev-list --count HEAD 2>/dev/null || echo 1)"
+BUILD_NO="${PAPAYA_BUILD:-$(git rev-list --count HEAD 2>/dev/null || echo 1)}"   # PAPAYA_BUILD: copy without .git
 BUNDLE_ID="eu.savethemall.papayapower"
 OUT="build"
 APP="$OUT/PapayaPower.app"
@@ -27,8 +27,21 @@ for a in "$@"; do
 done
 
 echo "==> swift build (universal)"
-swift build -c release --arch arm64 --arch x86_64
-BIN="$(swift build -c release --arch arm64 --arch x86_64 --show-bin-path)"
+if [ "$(xcode-select -p)" != /Library/Developer/CommandLineTools ]; then   # Xcode selected
+  swift build -c release --arch arm64 --arch x86_64
+  BIN="$(swift build -c release --arch arm64 --arch x86_64 --show-bin-path)"
+else
+  # Command Line Tools only (no Xcode): a multi-arch `swift build` needs xcbuild. Build each
+  # architecture with swiftc's own driver, then glue them with lipo.
+  for arch in arm64 x86_64; do swift build -c release --arch "$arch"; done
+  BIN="$OUT/universal"
+  mkdir -p "$BIN"
+  for prod in PapayaPower papaya; do
+    lipo -create -output "$BIN/$prod" \
+      "$(swift build -c release --arch arm64 --show-bin-path)/$prod" \
+      "$(swift build -c release --arch x86_64 --show-bin-path)/$prod"
+  done
+fi
 
 echo "==> bundle"
 rm -rf "$APP"

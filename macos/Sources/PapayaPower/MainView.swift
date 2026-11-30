@@ -7,6 +7,7 @@ enum SidebarItem: Hashable {
     case ups(String)
     case peerBattery(String, String)   // peer name, device id
     case peerUPS(String, String)       // peer name, ups id
+    case peripheral(String, String)    // peer name ("" = this Mac), Bluetooth address
     case history
 }
 
@@ -51,6 +52,13 @@ struct MainView: View {
                         }
                     }
                 }
+                if !model.peripherals.isEmpty {
+                    Section("Bluetooth") {
+                        ForEach(model.peripherals) { d in
+                            PeripheralRow(p: d, via: nil).tag(SidebarItem.peripheral("", d.id))
+                        }
+                    }
+                }
                 if model.isMaster && !model.peers.isEmpty {
                     Section("Network") {
                         ForEach(model.peers) { p in
@@ -73,7 +81,10 @@ struct MainView: View {
                                         .badge(u.chargePercent.map { "\(Int($0)) %" } ?? "")
                                         .tag(SidebarItem.peerUPS(p.name, u.id))
                                 }
-                                if r.batteries.isEmpty && r.ups.isEmpty {
+                                ForEach(r.peripherals ?? []) { d in
+                                    PeripheralRow(p: d, via: p.name).tag(SidebarItem.peripheral(p.name, d.id))
+                                }
+                                if r.batteries.isEmpty && r.ups.isEmpty && (r.peripherals ?? []).isEmpty {
                                     Label("\(p.name) — no battery", systemImage: "desktopcomputer")
                                         .foregroundStyle(.secondary)
                                 }
@@ -118,6 +129,14 @@ struct MainView: View {
                     BatteryDetailView(snapshot: b)
                 } else {
                     ContentUnavailable(title: "Not reachable", symbol: "wifi.exclamationmark")
+                }
+            case .peripheral(let peer, let id):
+                let list = peer.isEmpty ? model.peripherals
+                    : model.peers.first(where: { $0.name == peer })?.readings?.peripherals ?? []
+                if let d = list.first(where: { $0.id == id }) {
+                    PeripheralDetailView(p: d)
+                } else {
+                    ContentUnavailable(title: "Accessory gone", symbol: "dot.radiowaves.left.and.right")
                 }
             case .peerUPS(let peer, let id):
                 if let r = model.peers.first(where: { $0.name == peer })?.readings,
@@ -491,5 +510,73 @@ struct UPSDetailView: View {
             "BOOST": "boosting voltage", "FSD": "forced shutdown",
         ]
         return s.split(separator: " ").map { words[String($0)] ?? String($0) }.joined(separator: ", ").capitalizedFirst
+    }
+}
+
+// MARK: - Bluetooth accessories
+
+struct PeripheralRow: View {
+    var p: PeripheralSnapshot
+    var via: String?
+
+    var body: some View {
+        Label {
+            VStack(alignment: .leading, spacing: 1) {
+                Text(p.name)
+                if let via {
+                    Text("via \(via)").font(.caption2).foregroundStyle(.secondary)
+                } else if !p.connected {
+                    Text("last seen \(p.timestamp.formatted(date: .omitted, time: .shortened))")
+                        .font(.caption2).foregroundStyle(.secondary)
+                }
+            }
+        } icon: {
+            Image(systemName: p.symbol)
+        }
+        .badge(p.lowest.map { "\(Int($0)) %" } ?? "")
+        .opacity(p.connected ? 1 : 0.6)
+    }
+}
+
+struct PeripheralDetailView: View {
+    var p: PeripheralSnapshot
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 22) {
+                HStack(spacing: 40) {
+                    ForEach(p.parts, id: \.label) { part in
+                        Gauge(title: part.label.isEmpty ? "Battery" : part.label.capitalizedFirst,
+                              value: part.value / 100, caption: "", tint: PeripheralDetailView.tint(part.value))
+                    }
+                }
+                .padding(.top, 8)
+                Grid(alignment: .leading, horizontalSpacing: 24, verticalSpacing: 9) {
+                    row("Type", p.type.capitalizedFirst)
+                    row("Paired with", p.host)
+                    row("Status", p.connected ? "Connected" : "Not connected — last known level")
+                    row("Bluetooth address", p.id)
+                }
+                .frame(maxWidth: 560, alignment: .leading)
+                Text("Read \(p.timestamp.formatted(date: .omitted, time: .standard)). Accessories report a level only: no capacity, cycles or health.")
+                    .font(.caption).foregroundStyle(.tertiary)
+            }
+            .padding(24)
+            .frame(maxWidth: .infinity)
+        }
+        .navigationTitle(p.name)
+        .navigationSubtitle("Bluetooth · \(p.host)")
+    }
+
+    static func tint(_ v: Double) -> Color { v < 15 ? .red : v < 30 ? .orange : .green }
+
+    @ViewBuilder
+    func row(_ k: String, _ v: String?) -> some View {
+        if let v {
+            GridRow {
+                Text(k).foregroundStyle(.secondary)
+                Text(v).textSelection(.enabled)
+            }
+        }
     }
 }

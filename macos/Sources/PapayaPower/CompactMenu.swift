@@ -16,6 +16,7 @@ struct CompactMenuView: View {
                 } else {
                     CompactFleet()
                 }
+                CompactPeripherals()
             }
             .padding(.horizontal, 20)
             .padding(.top, 18)
@@ -127,6 +128,34 @@ struct CompactFleet: View {
                     if !i.detail.isEmpty {
                         Text(i.detail).font(.caption).foregroundStyle(.secondary)
                     }
+                }
+            }
+        }
+    }
+}
+
+/// Bluetooth accessories, one line each, lowest level first (master: members' too).
+struct CompactPeripherals: View {
+    @EnvironmentObject var model: AppModel
+
+    var body: some View {
+        let list = model.allPeripherals
+            .filter { $0.peer == nil || model.isMaster }
+            .sorted { ($0.p.lowest ?? 101) < ($1.p.lowest ?? 101) }
+        if !list.isEmpty {
+            VStack(alignment: .leading, spacing: 6) {
+                Divider()
+                ForEach(list, id: \.p.id) { item in
+                    HStack(spacing: 8) {
+                        Image(systemName: item.p.symbol).frame(width: 18).foregroundStyle(.secondary)
+                        Text(item.p.name).font(.system(size: 13)).lineLimit(1)
+                        Spacer()
+                        Text(item.p.summary)
+                            .font(.system(size: 13, weight: .semibold)).monospacedDigit()
+                            .foregroundStyle(item.p.lowest.map { $0 < 15 ? Color.red : $0 < 30 ? .orange : .primary } ?? .primary)
+                    }
+                    .opacity(item.p.connected ? 1 : 0.55)
+                    .help(item.peer.map { "Paired with \($0)" } ?? (item.p.connected ? "Connected" : "Not connected — last known level"))
                 }
             }
         }

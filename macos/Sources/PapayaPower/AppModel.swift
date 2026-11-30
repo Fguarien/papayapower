@@ -19,6 +19,8 @@ enum Pref {
     static let notifyMinutes = "notifyMinutes"             // Int (0 = off)
     static let notifyIOSPercent = "notifyIOSPercent"       // Int (0 = off)
     static let notifyUPS = "notifyUPS"                     // Bool
+    static let peripheralsEnabled = "peripheralsEnabled"   // Bool, Bluetooth accessories
+    static let notifyPeripheralPercent = "notifyPeripheralPercent"   // Int (0 = off)
     static let nutHosts = "nutHosts"                       // String, comma-separated host[:port]
     static let pushEnabled = "pushEnabled"                 // Bool
     static let pushURL = "pushURL"                         // String
@@ -37,6 +39,7 @@ enum Pref {
             menuBarShowIcon: true, menuBarSource: "auto",
             autoSave: AutoSave.daily.rawValue,
             notifyEnabled: true, notifyPercent: 15, notifyMinutes: 0, notifyIOSPercent: 0, notifyUPS: true,
+            peripheralsEnabled: true, notifyPeripheralPercent: 15,
             nutHosts: "", pushEnabled: false, pushURL: "", pushUser: "", pushSeconds: 300,
             macTemplate: "", iosTemplate: "", shareOnNetwork: true, role: "member", networkKey: "",
         ])
@@ -85,6 +88,8 @@ final class AppModel: ObservableObject {
     @Published var mac: BatterySnapshot?
     @Published var ios: [BatterySnapshot] = []
     @Published var ups: [UPSSnapshot] = []
+    @Published var peripherals: [PeripheralSnapshot] = []
+    private var peripheralsReading = false
     @Published var nutError: String?
     @Published var iosScanning = false
     @Published var lastPush: (Date, String)?
@@ -124,6 +129,7 @@ final class AppModel: ObservableObject {
         schedule()
         UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
         if UserDefaults.standard.bool(forKey: Pref.iosEnabled) { scanIOS() }
+        readPeripherals()
         applyNetworkPrefs()
         // First push once peers and iOS devices had time to answer (a PUT replaces the whole
         // group: pushing before them would erase the previous values).
@@ -151,7 +157,8 @@ final class AppModel: ObservableObject {
         shared.set(PeerReadings(host: MachineInfo.current.hostName,
                                 platform: "macOS \(v.majorVersion).\(v.minorVersion).\(v.patchVersion)",
                                 version: Self.version,
-                                batteries: [mac].compactMap { $0 } + ios, ups: ups))
+                                batteries: [mac].compactMap { $0 } + ios, ups: ups,
+                                peripherals: peripherals))
     }
 
     func fetchPeers() {
@@ -180,6 +187,7 @@ final class AppModel: ObservableObject {
             self.peers = byName.values
                 .filter { alive.contains($0.name) || Date().timeIntervalSince($0.lastSeen ?? .distantPast) < 86_400 }
                 .sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
+            self.checkAlerts()   // members' Bluetooth accessories
         }
     }
 
@@ -199,7 +207,10 @@ final class AppModel: ObservableObject {
             }
         })
         timers.append(Timer.scheduledTimer(withTimeInterval: 60, repeats: true) { _ in
-            Task { @MainActor in AppModel.shared.fetchPeers() }
+            Task { @MainActor in
+                AppModel.shared.fetchPeers()
+                AppModel.shared.readPeripherals()
+            }
         })
         let p = max(30, defaults.integer(forKey: Pref.pushSeconds))
         timers.append(Timer.scheduledTimer(withTimeInterval: TimeInterval(p), repeats: true) { _ in
@@ -274,6 +285,33 @@ final class AppModel: ObservableObject {
         }
     }
 
+    /// Bluetooth accessories: system_profiler takes about a second, so once a minute, off
+    /// the main thread.
+    func readPeripherals() {
+        guard defaults.bool(forKey: Pref.peripheralsEnabled) else {
+            peripherals = []
+            return
+        }
+        guard !peripheralsReading else { return }
+        peripheralsReading = true
+        Task.detached {
+            let found = BluetoothPeripherals.read()
+            await MainActor.run {
+                let m = AppModel.shared
+                m.peripheralsReading = false
+                m.peripherals = found
+                m.publishShared()
+                m.checkAlerts()
+            }
+        }
+    }
+
+    /// This Mac's accessories, then those of network members (master only).
+    var allPeripherals: [(peer: String?, p: PeripheralSnapshot)] {
+        peripherals.map { (nil, $0) }
+            + peers.flatMap { peer in (peer.readings?.peripherals ?? []).map { (peer.name, $0) } }
+    }
+
     // MARK: - History
 
     private func autoSave(_ s: BatterySnapshot) {
@@ -315,6 +353,15 @@ final class AppModel: ObservableObject {
                       title: "\(d.deviceName) battery low", body: "\(d.deviceName) is at \(Int(c)) %.")
             }
         }
+        let pPct = defaults.integer(forKey: Pref.notifyPeripheralPercent)
+        if pPct > 0 {
+            for (_, p) in allPeripherals {
+                guard let c = p.lowest else { continue }
+                alert(key: "bt-\(p.id)", when: c <= Double(pPct), clearWhen: c > Double(pPct) + 5,
+                      title: "\(p.name) battery low",
+                      body: "\(p.name) is at \(p.summary)" + (p.host == MachineInfo.current.hostName ? "." : " (on \(p.host))."))
+            }
+        }
         if defaults.bool(forKey: Pref.notifyUPS) {
             for u in ups {
                 alert(key: "ups-ob-\(u.id)", when: u.onBattery == true, clearWhen: u.onBattery == false,
@@ -353,14 +400,15 @@ final class AppModel: ObservableObject {
         let fresh = peers.compactMap { $0.readings }.filter { Date().timeIntervalSince($0.timestamp) < 900 }
         let battery = [mac].compactMap { $0 } + ios + fresh.flatMap { $0.batteries }
         let ups = self.ups + fresh.flatMap { $0.ups }
-        guard !battery.isEmpty || !ups.isEmpty else {
+        let peripherals = self.peripherals + fresh.flatMap { $0.peripherals ?? [] }
+        guard !battery.isEmpty || !ups.isEmpty || !peripherals.isEmpty else {
             lastPush = (Date(), "skipped: nothing to publish")
             return
         }
         Task {
             let result: String
             do {
-                let code = try await gw.push(battery: battery, ups: ups)
+                let code = try await gw.push(battery: battery, ups: ups, peripherals: peripherals)
                 result = (200..<300).contains(code) ? "OK (\(code))" : "HTTP \(code)"
             } catch {
                 result = error.localizedDescription

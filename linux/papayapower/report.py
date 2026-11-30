@@ -78,7 +78,7 @@ def render(tpl: str, v: dict[str, str]) -> str:
     return tpl
 
 
-def exposition(batteries: list[Battery], ups: list[UPS]) -> str:
+def exposition(batteries: list[Battery], ups: list[UPS], peripherals: list | None = None) -> str:
     lines: list[str] = []
     declared: set[str] = set()
 
@@ -114,14 +114,22 @@ def exposition(batteries: list[Battery], ups: list[UPS]) -> str:
         metric("papaya_ups_low_battery", "1 when the UPS reports low battery.", lab, int(u.low_battery))
         metric("papaya_ups_runtime_seconds", "Estimated runtime on battery.", lab, u.runtime_seconds)
         metric("papaya_ups_load_percent", "UPS load in percent.", lab, u.load_percent)
+    seen: set[str] = set()   # same accessory paired with two computers: freshest reading only
+    for p in sorted(peripherals or [], key=lambda p: -p.timestamp):
+        if p.id in seen:
+            continue
+        seen.add(p.id)
+        for part, v in p.parts:
+            lab = {"device": p.name, "device_id": p.id, "type": p.type, "host": p.host, "part": part or "main"}
+            metric("papaya_peripheral_battery_percent", "Bluetooth accessory battery level in percent.", lab, v)
     return "\n".join(lines) + "\n"
 
 
 def push(url: str, user: str | None, password: str | None, batteries: list[Battery], ups: list[UPS],
-         instance: str | None = None) -> int:
+         instance: str | None = None, peripherals: list | None = None) -> int:
     inst = urllib.parse.quote(instance or socket.gethostname(), safe="")
     req = urllib.request.Request(f"{url.rstrip('/')}/metrics/job/papayapower/instance/{inst}",
-                                 data=exposition(batteries, ups).encode(), method="PUT",
+                                 data=exposition(batteries, ups, peripherals).encode(), method="PUT",
                                  headers={"Content-Type": "text/plain; version=0.0.4"})
     if user and password:
         req.add_header("Authorization", "Basic " + base64.b64encode(f"{user}:{password}".encode()).decode())

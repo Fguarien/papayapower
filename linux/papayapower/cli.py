@@ -26,7 +26,8 @@ from . import core, report, store
 
 def gather(settings: dict, ios: bool | None, extra_nut: list[str]) -> tuple[list[core.Battery], list[core.UPS], list[str]]:
     errors: list[str] = []
-    batteries = core.sysfs_batteries()
+    # Accessories are read apart (peripherals()): keep laptop packs here.
+    batteries = [b for b in core.sysfs_batteries() if b.kind != "peripheral"]
     if ios if ios is not None else settings.get("ios_enabled"):
         batteries += core.ios_devices()
     ups = core.upower_ups()
@@ -40,7 +41,11 @@ def gather(settings: dict, ios: bool | None, extra_nut: list[str]) -> tuple[list
     return batteries, ups, errors
 
 
-def summary(batteries, ups) -> str:
+def accessories(settings: dict) -> list[core.Peripheral]:
+    return core.peripherals() if settings.get("peripherals_enabled", True) else []
+
+
+def summary(batteries, ups, peripherals=()) -> str:
     out = []
 
     def line(k, v):
@@ -72,10 +77,15 @@ def summary(batteries, ups) -> str:
         line("Runtime", core.fmt_minutes(u.runtime_seconds // 60) if u.runtime_seconds else None)
         line("Load", core.fmt_pct(u.load_percent, 0) if u.load_percent is not None else None)
         out.append("")
+    if peripherals:
+        out.append("== Bluetooth")
+        for p in peripherals:
+            line(p.name, p.summary)
+        out.append("")
     return "\n".join(out)
 
 
-def waybar(batteries, ups, fmt: str) -> dict:
+def waybar(batteries, ups, fmt: str, peripherals=()) -> dict:
     lap = next((b for b in batteries if b.kind == "laptop"), None)
     ups_ob = next((u for u in ups if u.on_battery), None)
     if lap is None:
@@ -113,6 +123,9 @@ def waybar(batteries, ups, fmt: str) -> dict:
                 "ON BATTERY" if u.on_battery else "mains",
                 f"runtime {core.fmt_minutes(u.runtime_seconds // 60)}" if u.runtime_seconds else None]
         tips.append(f"<b>UPS {u.name}</b>  " + " · ".join(x for x in bits if x))
+    for p in peripherals:
+        low = p.lowest is not None and p.lowest < 15
+        tips.append(f"<b>{p.name}</b>  " + (f"<span color='#e01b24'>{p.summary}</span>" if low else p.summary))
     return {"text": text, "tooltip": "\n".join(tips) or "No battery", "class": cls, "percentage": pct}
 
 
@@ -121,7 +134,7 @@ def notify(title: str, body: str) -> None:
         subprocess.run(["notify-send", "-a", "PapayaPower", "-i", "battery-caution", title, body], check=False)
 
 
-def record(settings: dict, batteries, ups) -> list[str]:
+def record(settings: dict, batteries, ups, peripherals=()) -> list[str]:
     """Auto-save, alerts with hysteresis (state kept between runs), Pushgateway."""
     log = []
     hist = store.History()
@@ -156,6 +169,11 @@ def record(settings: dict, batteries, ups) -> list[str]:
                 alert(f"ios-{b.device_id}", b.charge_percent <= ip and not b.is_charging,
                       b.charge_percent > ip + 3 or bool(b.is_charging),
                       f"{b.device_name} battery low", f"{b.device_name} is at {b.charge_percent:.0f} %.")
+        bp = settings.get("notify_peripheral_percent", 0)
+        for p in peripherals:
+            if bp and p.lowest is not None:
+                alert(f"bt-{p.id}", p.lowest <= bp, p.lowest > bp + 5,
+                      f"{p.name} battery low", f"{p.name} is at {p.summary}.")
         if settings.get("notify_ups"):
             for u in ups:
                 alert(f"ups-ob-{u.id}", bool(u.on_battery), u.on_battery is False,
@@ -168,7 +186,8 @@ def record(settings: dict, batteries, ups) -> list[str]:
     if settings.get("push_enabled") and settings.get("push_url"):
         try:
             code = report.push(settings["push_url"], settings.get("push_user"), store.secret_get("pushgateway"),
-                               [b for b in batteries if b.kind != "peripheral"], ups)
+                               [b for b in batteries if b.kind != "peripheral"], ups,
+                               peripherals=list(peripherals))
             log.append(f"push {code}")
         except Exception as e:
             log.append(f"push failed: {e}")
@@ -202,14 +221,16 @@ def main(argv: list[str] | None = None) -> int:
     # The Waybar module refreshes often: skip iOS (slow) unless asked.
     ios = a.ios if a.ios is not None else (False if a.waybar else None)
     batteries, ups, errors = gather(settings, ios, a.nut)
+    periph = accessories(settings)
     for e in errors:
         print(e, file=sys.stderr)
 
     if a.waybar:
-        print(json.dumps(waybar(batteries, ups, settings.get("waybar_format", "percent"))))
+        print(json.dumps(waybar(batteries, ups, settings.get("waybar_format", "percent"), periph)))
     elif a.json:
         print(json.dumps({"batteries": [b.to_dict() for b in batteries],
-                          "ups": [u.to_dict() for u in ups]}, indent=2, sort_keys=True))
+                          "ups": [u.to_dict() for u in ups],
+                          "peripherals": [p.to_dict() for p in periph]}, indent=2, sort_keys=True))
     elif a.raw:
         for b in batteries:
             print(f"== {b.device_name}")
@@ -220,12 +241,12 @@ def main(argv: list[str] | None = None) -> int:
             for k, v in sorted(u.raw.items()):
                 print(f"{k} = {v}")
     elif a.metrics:
-        print(report.exposition([b for b in batteries if b.kind != "peripheral"], ups), end="")
+        print(report.exposition([b for b in batteries if b.kind != "peripheral"], ups, periph), end="")
     elif a.record:
-        for l in record(settings, batteries, ups):
+        for l in record(settings, batteries, ups, periph):
             print(l)
     else:
-        print(summary(batteries, ups))
+        print(summary(batteries, ups, periph))
     return 0
 
 

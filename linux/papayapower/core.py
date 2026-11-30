@@ -291,6 +291,128 @@ def upower_ups() -> list[UPS]:
     return out
 
 
+# ---------------------------------------------------------------- Bluetooth accessories
+
+
+@dataclass
+class Peripheral:
+    """Battery level of a Bluetooth accessory: a percentage only (no capacity, cycles, health)."""
+    id: str                                  # Bluetooth address
+    name: str
+    type: str                                # keyboard, mouse, trackpad, headphones, headset, gamepad, other
+    host: str
+    timestamp: float = field(default_factory=time.time)
+    percent: float | None = None
+    left: float | None = None
+    right: float | None = None
+    case_level: float | None = None
+    connected: bool = True
+
+    @property
+    def lowest(self) -> float | None:
+        v = [x for x in (self.percent, self.left, self.right) if x is not None]
+        return min(v) if v else self.case_level
+
+    @property
+    def parts(self) -> list[tuple[str, float]]:
+        return [(k, v) for k, v in (("", self.percent), ("left", self.left), ("right", self.right),
+                                    ("case", self.case_level)) if v is not None]
+
+    @property
+    def summary(self) -> str:
+        def lab(k: str) -> str:
+            return "" if not k else "case " if k == "case" else k[0].upper() + " "
+        return " · ".join(f"{lab(k)}{v:.0f} %" for k, v in self.parts)
+
+    def to_dict(self) -> dict[str, Any]:
+        return dataclasses.asdict(self)
+
+
+_UPOWER_TYPES = {"keyboard": "keyboard", "mouse": "mouse", "touchpad": "trackpad", "headset": "headset",
+                 "headphones": "headphones", "gaming-input": "gamepad"}
+_NOT_ACCESSORIES = {"line-power", "battery", "ups", "monitor", "phone", "computer"}   # phones: iOS reader
+
+
+def _address(*candidates: str | None) -> str | None:
+    """A Bluetooth address from a serial ("D8:CF:…"), a BlueZ path (dev_D8_CF_…) or a HID name."""
+    import re
+    for c in candidates:
+        m = re.search(r"([0-9A-Fa-f]{2}[:_]){5}[0-9A-Fa-f]{2}", c or "")
+        if m:
+            return m.group(0).replace("_", ":").upper()
+    return None
+
+
+def parse_upower_dump(text: str, host: str, now: float | None = None) -> list[Peripheral]:
+    """`upower --dump` → accessories. BlueZ (Battery1) and the kernel HID battery can both list the
+    same device: one entry per Bluetooth address, the BlueZ one first."""
+    now = time.time() if now is None else now
+    out: dict[str, Peripheral] = {}
+    for block in text.split("\nDevice: ")[0:]:
+        lines = block.splitlines()
+        if not lines:
+            continue
+        path = lines[0].replace("Device:", "").strip()
+        if "DisplayDevice" in path:
+            continue
+        kv: dict[str, str] = {}
+        kind = None
+        for line in lines[1:]:
+            st = line.strip()
+            if not st:
+                continue
+            if ":" in st:
+                k, v = st.split(":", 1)
+                kv[k.strip()] = v.strip()
+            elif line.startswith("  ") and not line.startswith("    ") and kind is None:
+                kind = st
+        if kind is None or kind in _NOT_ACCESSORIES or kv.get("power supply") == "yes":
+            continue
+        try:
+            pct = float(kv.get("percentage", "").rstrip("%").replace(",", "."))
+        except ValueError:
+            continue
+        native = kv.get("native-path", "")
+        addr = _address(kv.get("serial"), native, path)
+        if not addr:
+            continue
+        bluez = "bluez" in native
+        if addr in out and not bluez:
+            continue
+        out[addr] = Peripheral(id=addr, name=kv.get("model") or addr, type=_UPOWER_TYPES.get(kind, "other"),
+                               host=host, timestamp=now, percent=pct)
+    return sorted(out.values(), key=lambda p: p.name.lower())
+
+
+def bluetooth_peripherals() -> list[Peripheral]:
+    """Accessories UPower knows (BlueZ Battery1 and kernel HID batteries)."""
+    if not shutil.which("upower"):
+        return []
+    try:
+        text = subprocess.run(["upower", "--dump"], capture_output=True, text=True, timeout=5).stdout
+    except (OSError, subprocess.SubprocessError):
+        return []
+    return parse_upower_dump(text, machine_name()[0])
+
+
+def peripherals() -> list[Peripheral]:
+    """Bluetooth (and other wireless) accessories: UPower first, then kernel HID batteries
+    (sysfs scope=Device) UPower did not list — e.g. when upower is not installed."""
+    found = bluetooth_peripherals()
+    seen = {p.id for p in found}
+    host = machine_name()[0]
+    for b in sysfs_batteries():
+        if b.kind != "peripheral" or b.charge_percent is None:
+            continue
+        addr = _address(b.raw.get("serial_number"), b.device_id) or b.device_id
+        if addr in seen:
+            continue
+        seen.add(addr)
+        found.append(Peripheral(id=addr, name=b.device_name, type="other", host=host,
+                                timestamp=b.timestamp, percent=b.charge_percent))
+    return sorted(found, key=lambda p: p.name.lower())
+
+
 # ---------------------------------------------------------------- UPS: NUT
 
 

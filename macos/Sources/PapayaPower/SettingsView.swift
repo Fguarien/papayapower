@@ -26,6 +26,7 @@ struct GeneralSettings: View {
     @AppStorage(Pref.shareOnNetwork) private var share = true
     @AppStorage(Pref.role) private var role = "member"
     @AppStorage(Pref.networkKey) private var networkKey = ""
+    @AppStorage(Pref.peripheralsEnabled) private var peripherals = true
 
     var body: some View {
         Form {
@@ -43,6 +44,8 @@ struct GeneralSettings: View {
             .onChange(of: iosScan) { _ in model.schedule() }
             Text("A device must trust this Mac (tap “Trust” once over USB). For Wi-Fi, enable “Show this iPhone when on Wi-Fi” in Finder.")
                 .font(.caption).foregroundStyle(.secondary)
+            Toggle("Read Bluetooth keyboards, mice and headphones", isOn: $peripherals)
+                .onChange(of: peripherals) { _ in model.readPeripherals() }
             Section("Local network") {
                 Picker("Role", selection: $role) {
                     Text("Member — sees only its own readings").tag("member")
@@ -99,6 +102,7 @@ struct NotificationSettings: View {
     @AppStorage(Pref.notifyMinutes) private var minutes = 0
     @AppStorage(Pref.notifyIOSPercent) private var iosPercent = 0
     @AppStorage(Pref.notifyUPS) private var ups = true
+    @AppStorage(Pref.notifyPeripheralPercent) private var btPercent = 15
 
     var body: some View {
         Form {
@@ -109,6 +113,8 @@ struct NotificationSettings: View {
                         $minutes, 0...120)
                 stepper(iosPercent == 0 ? "iPhone / iPad: off" : "iPhone / iPad below \(iosPercent) %",
                         $iosPercent, 0...95)
+                stepper(btPercent == 0 ? "Bluetooth accessories: off" : "Bluetooth accessory below \(btPercent) %",
+                        $btPercent, 0...95)
                 Toggle("UPS switches to battery or runs low", isOn: $ups)
             }
             .disabled(!enabled)

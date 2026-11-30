@@ -97,6 +97,20 @@ Versioning follows [Semantic Versioning](https://semver.org): `MAJOR.MINOR.PATCH
 `macos/VERSION` and `linux/papayapower/__init__.py` always carry the same number; each release is
 a `vX.Y.Z` tag with its DMG on the releases page.
 
+### 1.1.0 — 2026-11-30
+
+- **Bluetooth accessories**: battery level of keyboards, mice, trackpads, headphones (left / right /
+  case for earbuds). macOS reads `system_profiler SPBluetoothDataType` (the Bluetooth menu's
+  source) once a minute; Linux reads UPower (BlueZ `Battery1` and kernel HID batteries, one entry
+  per Bluetooth address). Shown in a **Bluetooth** section (sidebar, menu-bar panel, Waybar
+  tooltip, `papaya`, `papaya --bluetooth` on macOS), shared with the master over the network,
+  published as `papaya_peripheral_battery_percent{device,device_id,type,host,part}`, and alerted
+  below a threshold (default 15 %, Settings › Notifications).
+- Members older than 1.1.0 still decode: the `peripherals` key is optional both ways.
+- `make-app.sh` builds the universal binary with the Command Line Tools alone (one `swift build`
+  per architecture, then `lipo`) when Xcode is not installed; `PAPAYA_BUILD` sets the build
+  number for a copy without `.git`.
+
 ### 1.0.5 — 2026-10-22
 
 - **Health colour, one scale everywhere** (rings, bars, macOS and Linux): red under 60 %,
