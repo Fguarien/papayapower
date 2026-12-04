@@ -58,7 +58,8 @@ public struct PeripheralSnapshot: Codable, Equatable, Sendable, Identifiable {
 
     /// "62 %" or "L 80 % · R 75 % · case 40 %".
     public var summary: String {
-        parts.map { p -> String in
+        if parts.isEmpty { return "level not reported" }
+        return parts.map { p -> String in
             let label = p.label.isEmpty ? "" : p.label == "case" ? "case " : p.label.prefix(1).uppercased() + " "
             return label + Format.percent(p.value, digits: 0)
         }.joined(separator: " · ")
@@ -96,7 +97,10 @@ public enum BluetoothPeripherals {
                         let left = level(d["device_batteryLevelLeft"])
                         let right = level(d["device_batteryLevelRight"])
                         let cs = level(d["device_batteryLevelCase"])
-                        guard main != nil || left != nil || right != nil || cs != nil else { continue }
+                        // A connected accessory stays listed even when macOS publishes no level
+                        // (Logitech MX Keys S: the level comes and goes); a disconnected one without
+                        // a last known level tells nothing.
+                        guard connected || main != nil || left != nil || right != nil || cs != nil else { continue }
                         out.append(PeripheralSnapshot(
                             id: d["device_address"] as? String ?? name, name: name,
                             type: normalizedType(d["device_minorType"] as? String), host: host, timestamp: now,

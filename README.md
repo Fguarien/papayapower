@@ -97,6 +97,13 @@ Versioning follows [Semantic Versioning](https://semver.org): `MAJOR.MINOR.PATCH
 `macos/VERSION` and `linux/papayapower/__init__.py` always carry the same number; each release is
 a `vX.Y.Z` tag with its DMG on the releases page.
 
+### 1.1.1 — 2026-12-04
+
+- A **connected** Bluetooth accessory is listed even when macOS publishes no battery level for it
+  (shown as "level not reported"). The Logitech MX Keys S reported its level on 2026-11-30, then
+  stopped: `system_profiler` still lists it as connected, without `device_batteryLevelMain`, and
+  the keyboard vanished from the window while the mouse stayed.
+
 ### 1.1.0 — 2026-11-30
 
 - **Bluetooth accessories**: battery level of keyboards, mice, trackpads, headphones (left / right /
