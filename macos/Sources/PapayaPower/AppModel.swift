@@ -295,7 +295,7 @@ final class AppModel: ObservableObject {
         guard !peripheralsReading else { return }
         peripheralsReading = true
         Task.detached {
-            let found = BluetoothPeripherals.read()
+            let found = BluetoothPeripherals.fillFromBLE(BluetoothPeripherals.read())
             await MainActor.run {
                 let m = AppModel.shared
                 m.peripheralsReading = false

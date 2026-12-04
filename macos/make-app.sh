@@ -48,6 +48,9 @@ rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" "$APP/Contents/Helpers"
 cp "$BIN/PapayaPower" "$APP/Contents/MacOS/PapayaPower"
 cp "$BIN/papaya" "$APP/Contents/Helpers/papaya"
+# Rust helper (parc-tools/ble-batterie): Bluetooth LE battery levels system_profiler omits. Optional.
+BLE_HELPER="${PAPAYA_BLE_HELPER:-$HOME/rust-build/parc-tools/target/release/ble-batterie}"
+if [ -x "$BLE_HELPER" ]; then cp "$BLE_HELPER" "$APP/Contents/Helpers/ble-batterie"; else echo "(ble-batterie absent : $BLE_HELPER)"; fi
 
 cat > "$APP/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
@@ -68,6 +71,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>NSHighResolutionCapable</key><true/>
   <key>NSHumanReadableCopyright</key><string>© 2026 Frédéric Guariento — MIT License</string>
   <key>NSLocalNetworkUsageDescription</key><string>PapayaPower shares battery readings with your other computers, reads UPS units on NUT servers and iPhones over Wi-Fi.</string>
+  <key>NSBluetoothAlwaysUsageDescription</key><string>PapayaPower reads the battery level of Bluetooth accessories the system does not report (Battery Service).</string>
   <key>NSBonjourServices</key><array><string>_apple-mobdev2._tcp</string><string>_papayapower._tcp</string></array>
 </dict>
 </plist>
@@ -93,6 +97,7 @@ fi
 SIGN_ID="${SIGN_ID:--}"
 echo "signing identity: $SIGN_ID"
 codesign --force --timestamp=none -s "$SIGN_ID" "$APP/Contents/Helpers/papaya"
+[ -f "$APP/Contents/Helpers/ble-batterie" ] && codesign --force --timestamp=none -s "$SIGN_ID" "$APP/Contents/Helpers/ble-batterie"
 codesign --force --timestamp=none -s "$SIGN_ID" "$APP"
 codesign --verify --strict "$APP"
 lipo -archs "$APP/Contents/MacOS/PapayaPower"

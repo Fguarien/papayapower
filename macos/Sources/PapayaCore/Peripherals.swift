@@ -112,6 +112,32 @@ public enum BluetoothPeripherals {
         return out.sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
     }
 
+    /// Connected accessories without a level get the one `ble-batterie` reads over Bluetooth LE
+    /// (GATT Battery Service; Rust helper in Contents/Helpers, parc-tools). Matched by name.
+    public static func fillFromBLE(_ list: [PeripheralSnapshot]) -> [PeripheralSnapshot] {
+        guard list.contains(where: { $0.connected && $0.parts.isEmpty }),
+              case let helper = Bundle.main.bundleURL.appendingPathComponent("Contents/Helpers/ble-batterie"),
+              FileManager.default.isExecutableFile(atPath: helper.path) else { return list }
+        let p = Process()
+        p.executableURL = helper
+        let out = Pipe()
+        p.standardOutput = out
+        p.standardError = FileHandle.nullDevice
+        do { try p.run() } catch { return list }
+        let data = out.fileHandleForReading.readDataToEndOfFile()
+        p.waitUntilExit()
+        guard p.terminationStatus == 0,
+              let items = try? JSONSerialization.jsonObject(with: data) as? [[String: Any]] else { return list }
+        var levels: [String: Double] = [:]
+        for i in items { if let n = i["name"] as? String, let v = level(i["percent"]) { levels[n.lowercased()] = v } }
+        return list.map { p in
+            guard p.connected, p.parts.isEmpty, let v = levels[p.name.lowercased()] else { return p }
+            var q = p
+            q.percent = v
+            return q
+        }
+    }
+
     /// "85%" / "85 %" / 85 → 85.
     static func level(_ v: Any?) -> Double? {
         if let n = v as? NSNumber { return n.doubleValue }

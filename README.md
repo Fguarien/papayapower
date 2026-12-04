@@ -97,6 +97,16 @@ Versioning follows [Semantic Versioning](https://semver.org): `MAJOR.MINOR.PATCH
 `macos/VERSION` and `linux/papayapower/__init__.py` always carry the same number; each release is
 a `vX.Y.Z` tag with its DMG on the releases page.
 
+### 1.2.0 — 2026-12-04
+
+- **Bluetooth LE levels the system omits**: when a connected accessory has no level in
+  `system_profiler` (while the Bluetooth menu shows one — Logitech MX Keys S), the app runs the
+  `ble-batterie` helper (Rust, `Contents/Helpers`, source in the parc-tools workspace), which
+  reads the GATT Battery Service (0x180F / 0x2A19) through CoreBluetooth. macOS asks once for the
+  **Bluetooth permission** (`NSBluetoothAlwaysUsageDescription`). Without the helper or the
+  permission, the accessory stays listed as "level not reported". The helper is built for the
+  build Mac's architecture only.
+
 ### 1.1.1 — 2026-12-04
 
 - A **connected** Bluetooth accessory is listed even when macOS publishes no battery level for it
