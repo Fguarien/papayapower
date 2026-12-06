@@ -103,10 +103,12 @@ through the macOS-only 1.1.1, 1.2.0 and 1.3.0).
 
 - **Where the icon sits**: Settings › Menu Bar, “Show in the menu bar” and “Show in the Dock”.
   Either, or both. The last one cannot be turned off — the other switches on, so the app
-  always stays reachable. Default is the **menu bar only** (the Dock icon of 1.0–1.2 was just
+  always stays reachable.   Default is the **menu bar only** (the Dock icon of 1.0–1.2 was just
   the regular-app policy, not a choice). Dock only: clicking the icon opens the window, and
   closing the last window quits. The Dock change applies immediately
-  (`NSApp.setActivationPolicy`: accessory without the Dock, regular with it). Linux is unchanged.
+  (`NSApp.setActivationPolicy`: accessory without the Dock, regular with it).
+  Starting the app (`open -a` sends reopen) does not open the window while the menu bar
+  is on. Linux is unchanged.
 
 ### 1.2.0 — 2026-12-04
 

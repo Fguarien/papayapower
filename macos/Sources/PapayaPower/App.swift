@@ -140,11 +140,18 @@ struct WindowBridgeInstaller: View {
 }
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
+    /// `open -a` delivers reopen just after launch. Honouring it opens the window on
+    /// every start (measured: first launch no-op'd because the Window menu was not
+    /// ready yet, the next launches showed the 340×524 PapayaPower window). A dock
+    /// click comes later.
+    private var launchTime = Date.distantFuture
+
     func applicationWillFinishLaunching(_ notification: Notification) {
         Presence.apply()
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        launchTime = Date()
         Presence.apply()
         DispatchQueue.main.async { Presence.apply() }
         // Dock only: nothing is on screen until the window opens. The menu bar label,
@@ -155,8 +162,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
-        if !flag { WindowBridge.open() }
-        return flag
+        guard !flag, Date().timeIntervalSince(launchTime) > 1.5 else { return true }
+        let dock = UserDefaults.standard.bool(forKey: Pref.dockIconEnabled)
+        let menu = UserDefaults.standard.bool(forKey: Pref.menuBarEnabled)
+        if dock || !menu { WindowBridge.open() }
+        return true
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
