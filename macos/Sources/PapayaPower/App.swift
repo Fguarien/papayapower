@@ -140,10 +140,7 @@ struct WindowBridgeInstaller: View {
 }
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
-    /// `open -a` delivers reopen just after launch. Honouring it opens the window on
-    /// every start (measured: first launch no-op'd because the Window menu was not
-    /// ready yet, the next launches showed the 340×524 PapayaPower window). A dock
-    /// click comes later.
+    /// `open -a` can deliver reopen in the same breath as launch. A dock click comes later.
     private var launchTime = Date.distantFuture
 
     func applicationWillFinishLaunching(_ notification: Notification) {
@@ -152,12 +149,30 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         launchTime = Date()
+        let menu = UserDefaults.standard.bool(forKey: Pref.menuBarEnabled)
         Presence.apply()
         DispatchQueue.main.async { Presence.apply() }
         // Dock only: nothing is on screen until the window opens. The menu bar label,
         // which usually captures openWindow, is not inserted.
-        if !UserDefaults.standard.bool(forKey: Pref.menuBarEnabled) {
+        if !menu {
             DispatchQueue.main.async { WindowBridge.open() }
+        } else if !UserDefaults.standard.bool(forKey: Pref.dockIconEnabled) {
+            // SwiftUI puts the main window back on the next launch (identifier "main")
+            // without calling reopen and without a Saved Application State folder.
+            // Measured on the Mac Pro, build 17: ApplePersistenceIgnoreState did not stop it.
+            for delay in [0.0, 0.4, 1.0] {
+                DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
+                    Self.closeRestoredMainWindow()
+                }
+            }
+        }
+    }
+
+    /// Closes the restored "main" scene. Leaves the menu-bar panel alone (different window).
+    static func closeRestoredMainWindow() {
+        for w in NSApp.windows {
+            guard let raw = w.identifier?.rawValue else { continue }
+            if raw == "main" || raw.hasPrefix("main-") { w.close() }
         }
     }
 

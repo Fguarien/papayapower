@@ -107,8 +107,8 @@ through the macOS-only 1.1.1, 1.2.0 and 1.3.0).
   the regular-app policy, not a choice). Dock only: clicking the icon opens the window, and
   closing the last window quits. The Dock change applies immediately
   (`NSApp.setActivationPolicy`: accessory without the Dock, regular with it).
-  Starting the app (`open -a` sends reopen) does not open the window while the menu bar
-  is on. Linux is unchanged.
+  A menu-bar-only launch closes the window SwiftUI restores, so the app stays in the
+  menu bar. Linux is unchanged.
 
 ### 1.2.0 — 2026-12-04
 
