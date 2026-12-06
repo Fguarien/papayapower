@@ -15,6 +15,7 @@ struct SettingsView: View {
         }
         .frame(width: 520)
         .padding(20)
+        .background(WindowBridgeInstaller())
     }
 }
 
@@ -65,13 +66,25 @@ struct GeneralSettings: View {
 struct MenuBarSettings: View {
     @EnvironmentObject var model: AppModel
     @AppStorage(Pref.menuBarEnabled) private var menuBar = true
+    @AppStorage(Pref.dockIconEnabled) private var dock = false
     @AppStorage(Pref.menuBarShowIcon) private var showIcon = true
     @AppStorage(Pref.menuBarStyle) private var style = MenuBarStyle.percent.rawValue
     @AppStorage(Pref.menuBarSource) private var source = "auto"
 
     var body: some View {
         Form {
-            Toggle("Show PapayaPower in the menu bar", isOn: $menuBar)
+            Toggle("Show in the menu bar", isOn: $menuBar)
+                .onChange(of: menuBar) { on in
+                    if !on && !dock { dock = true }
+                    Presence.apply()
+                }
+            Toggle("Show in the Dock", isOn: $dock)
+                .onChange(of: dock) { on in
+                    if !on && !menuBar { menuBar = true }
+                    Presence.apply()
+                }
+            Text("At least one stays on. With only the Dock, click the icon to open the window; closing the last window quits PapayaPower. The Dock icon applies immediately.")
+                .font(.caption).foregroundStyle(.secondary)
             Group {
                 Toggle("Battery icon", isOn: $showIcon)
                 Picker("Text", selection: $style) {

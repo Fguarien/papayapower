@@ -5,7 +5,8 @@
 Battery health for **Macs, iPhones, iPads, Linux laptops and UPS units** — one native app per
 platform, and one view of every computer at home.
 
-- **macOS** — SwiftUI app living in the menu bar: a compact panel, a PapayaPower window
+- **macOS** — SwiftUI app. The icon lives in the menu bar by default, in the Dock, or in both
+  (Settings › Menu Bar): a compact panel, a PapayaPower window
   (This Mac / History / iPhone & iPad / Network) and a Details window; universal binary
   (Apple silicon + Intel), macOS 13 Ventura or later.
 - **Linux** — GTK 4 / libadwaita app, a `papaya` command line, an Omarchy bar widget or a Waybar module
@@ -94,8 +95,18 @@ by **Help › PapayaPower Help** (⌘?) or the **?** button on macOS, and by **M
 ## Versions
 
 Versioning follows [Semantic Versioning](https://semver.org): `MAJOR.MINOR.PATCH`.
-`macos/VERSION` and `linux/papayapower/__init__.py` always carry the same number; each release is
-a `vX.Y.Z` tag with its DMG on the releases page.
+Each release is a `vX.Y.Z` tag. A macOS release bumps `macos/VERSION` and publishes a DMG.
+`linux/papayapower/__init__.py` changes only when the Linux app does (it stayed at 1.1.0
+through the macOS-only 1.1.1, 1.2.0 and 1.3.0).
+
+### 1.3.0 — 2026-12-06
+
+- **Where the icon sits**: Settings › Menu Bar, “Show in the menu bar” and “Show in the Dock”.
+  Either, or both. The last one cannot be turned off — the other switches on, so the app
+  always stays reachable. Default is the **menu bar only** (the Dock icon of 1.0–1.2 was just
+  the regular-app policy, not a choice). Dock only: clicking the icon opens the window, and
+  closing the last window quits. The Dock change applies immediately
+  (`NSApp.setActivationPolicy`: accessory without the Dock, regular with it). Linux is unchanged.
 
 ### 1.2.0 — 2026-12-04
 

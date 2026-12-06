@@ -10,6 +10,7 @@ enum Pref {
     static let iosEnabled = "iosEnabled"                   // Bool
     static let iosScanSeconds = "iosScanSeconds"           // Int
     static let menuBarEnabled = "menuBarEnabled"           // Bool
+    static let dockIconEnabled = "dockIconEnabled"         // Bool, Dock icon (menu bar stays the default)
     static let menuBarStyle = "menuBarStyle"               // MenuBarStyle raw value
     static let menuBarShowIcon = "menuBarShowIcon"         // Bool
     static let menuBarSource = "menuBarSource"             // "auto" | "mac" | "ios:<id>" | "ups:<id>"
@@ -35,7 +36,7 @@ enum Pref {
     static func registerDefaults() {
         UserDefaults.standard.register(defaults: [
             refreshSeconds: 10, iosEnabled: true, iosScanSeconds: 120,
-            menuBarEnabled: true, menuBarStyle: MenuBarStyle.percent.rawValue,
+            menuBarEnabled: true, dockIconEnabled: false, menuBarStyle: MenuBarStyle.percent.rawValue,
             menuBarShowIcon: true, menuBarSource: "auto",
             autoSave: AutoSave.daily.rawValue,
             notifyEnabled: true, notifyPercent: 15, notifyMinutes: 0, notifyIOSPercent: 0, notifyUPS: true,

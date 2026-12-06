@@ -5,3 +5,5 @@ PapayaPower — installation
    open System Settings > Privacy & Security, scroll down, click "Open Anyway".
 3. In PapayaPower > Settings > General, tick "Open at login".
    Leave the role on "Member": the family master computer will see this Mac.
+4. The icon is in the menu bar. Settings > Menu Bar can also show it in the Dock,
+   or only there.

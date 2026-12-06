@@ -4,7 +4,7 @@ PapayaPower shows the health of the batteries around you: this computer, your iP
 
 ## Getting started
 
-- **macOS**: PapayaPower lives in the **menu bar**. Click its battery icon for the essentials; click the **expand** button (bottom right) to open the PapayaPower window.
+- **macOS**: the icon is in the **menu bar** by default. Click it for the essentials; click the **expand** button (bottom right) to open the PapayaPower window. **Settings › Menu Bar** can show it in the Dock instead, or in both. One of the two always stays on. With only the Dock, click the icon to open the window.
 - **Linux**: open **PapayaPower** from your launcher. On Omarchy the bar widget (Waybar module elsewhere) shows the charge and opens the app on click.
 - Nothing to set up: readings start at once. Settings are only needed for the network, notifications and monitoring.
 
