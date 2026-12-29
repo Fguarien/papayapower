@@ -179,11 +179,13 @@ public final class PeerBrowser: @unchecked Sendable {
     public func fetchAll(key: String = "", timeout: TimeInterval = 8) async -> [String: Result<PeerReadings, Error>] {
         let eps = snapshotEndpoints()
         var out: [String: Result<PeerReadings, Error>] = [:]
-        await withTaskGroup(of: (String, Result<PeerReadings, Error>).self) { group in
+        // A struct, not a (String, Result) pair: Swift 6.3 breaks that pair in optimised builds, and the app crashes.
+        struct Reply: Sendable { let name: String, result: Result<PeerReadings, Error> }
+        await withTaskGroup(of: Reply.self) { group in
             for (name, ep) in eps {
-                group.addTask { (name, await Self.fetch(ep, key: key, timeout: timeout)) }
+                group.addTask { Reply(name: name, result: await Self.fetch(ep, key: key, timeout: timeout)) }
             }
-            for await (name, r) in group { out[name] = r }
+            for await r in group { out[r.name] = r.result }
         }
         return out
     }
