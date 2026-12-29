@@ -346,3 +346,4 @@
 "Le journal contient des événements, des codes d'erreur et des nombres : ni nom d'app, ni adresse, ni jeton." = "Het logboek bevat gebeurtenissen, foutcodes en aantallen: geen appnamen, adressen of tokens.";
 "Rien trouvé pour « %@ »." = "Niets gevonden voor ‘%@’.";
 "Chercher dans l'aide" = "Zoek in help";
+"À autoriser dans Réglages Système, Général, Ouverture." = "Sta dit toe in Systeeminstellingen, Algemeen, Inloggen.";

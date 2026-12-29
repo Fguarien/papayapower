@@ -346,3 +346,4 @@
 "Le journal contient des événements, des codes d'erreur et des nombres : ni nom d'app, ni adresse, ni jeton." = "Das Protokoll enthält Ereignisse, Fehlercodes und Zahlen: keine App-Namen, Adressen oder Token.";
 "Rien trouvé pour « %@ »." = "Nichts gefunden für „%@“.";
 "Chercher dans l'aide" = "Hilfe durchsuchen";
+"À autoriser dans Réglages Système, Général, Ouverture." = "Erlauben Sie dies in den Systemeinstellungen unter Allgemein, Anmeldeobjekte.";

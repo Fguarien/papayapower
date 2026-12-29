@@ -87,16 +87,20 @@ struct GeneralTab: View {
     @AppStorage(SocleApp.menuBarKey) private var menuBar = true
     @AppStorage(SocleApp.dockKey) private var dock = false
     @State private var login = SMAppService.mainApp.status == .enabled
+    @State private var loginProblem: String?
     @State private var language = AppLanguage.chosen
     @State private var initialLanguage = AppLanguage.chosen
 
     var body: some View {
         Form {
             Toggle(tr("Lancer \(SocleApp.name) à l'ouverture de session"), isOn: Binding(get: { login }, set: { on in
+                loginProblem = nil
                 do { if on { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() } }
-                catch { Journal.add("login item: error \((error as NSError).code)") }
+                catch { Journal.add("login item: error \((error as NSError).code)"); loginProblem = error.localizedDescription }
                 login = SMAppService.mainApp.status == .enabled
+                if on, SMAppService.mainApp.status == .requiresApproval { loginProblem = tr("À autoriser dans Réglages Système, Général, Ouverture.") }
             }))
+            if let loginProblem { Text(loginProblem).font(.caption).foregroundStyle(.secondary) }
             Picker(tr("Thème"), selection: Binding(get: { appearance }, set: { appearance = $0; Appearance.apply() })) {
                 ForEach(Appearance.allCases) { Text($0.title).tag($0.rawValue) }
             }
