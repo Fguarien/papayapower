@@ -1,5 +1,5 @@
 "Charge (%)" = "Charge (%)";
-"Temps restant" = "Time to empty";
+"Temps restant" = "Time remaining";
 "Puissance (W)" = "Battery power (W)";
 "Santé (%)" = "Battery health (%)";
 "Icône seule" = "Icon only";
@@ -87,7 +87,7 @@
 "Imprimer un rapport" = "Print a report";
 "Exporter le rapport en HTML" = "Export the report as HTML";
 "Charge actuelle" = "Current charge";
-"Cycles de charge" = "Loadcycles";
+"Cycles de charge" = "Charge cycles";
 "%lld sur %lld" = "%lld of %lld";
 "Puissance de la batterie" = "Battery power";
 "en charge" = "charging";
