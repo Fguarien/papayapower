@@ -179,7 +179,7 @@ public final class PeerBrowser: @unchecked Sendable {
     public func fetchAll(key: String = "", timeout: TimeInterval = 8) async -> [String: Result<PeerReadings, Error>] {
         let eps = snapshotEndpoints()
         var out: [String: Result<PeerReadings, Error>] = [:]
-        // A struct, not a (String, Result) pair: Swift 6.3 breaks that pair in optimised builds, and the app crashes.
+        // A struct, not a (String, Result) pair: Swift 6.3 breaks that pair in optimised builds, which can crash.
         struct Reply: Sendable { let name: String, result: Result<PeerReadings, Error> }
         await withTaskGroup(of: Reply.self) { group in
             for (name, ep) in eps {
