@@ -18,5 +18,6 @@ let package = Package(
         ),
         .executableTarget(name: "PapayaPower", dependencies: ["PapayaCore"]),
         .executableTarget(name: "papaya", dependencies: ["PapayaCore"]),
+        .testTarget(name: "PapayaPowerTests", dependencies: ["PapayaPower", "PapayaCore"]),
     ]
 )

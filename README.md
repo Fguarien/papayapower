@@ -6,7 +6,7 @@ Battery health for **Macs, iPhones, iPads, Linux laptops and UPS units** — one
 platform, and one view of every computer at home.
 
 - **macOS** — SwiftUI app. The icon lives in the menu bar by default, in the Dock, or in both
-  (Settings › Menu Bar): a compact panel, a PapayaPower window
+  (Settings › General): a compact panel, a PapayaPower window
   (This Mac / History / iPhone & iPad / Network) and a Details window; universal binary
   (Apple silicon + Intel), macOS 13 Ventura or later.
 - **Linux** — GTK 4 / libadwaita app, a `papaya` command line, an Omarchy bar widget or a Waybar module
@@ -39,7 +39,7 @@ names, and tested with simulated data; it has not yet met real hardware.
 ## Master and members
 
 Every PapayaPower announces itself with Bonjour (`_papayapower._tcp`) and serves its own
-readings, read-only, to local addresses only. In **Settings › General › Local network**:
+readings, read-only, to local addresses only. In **Settings › Readings › Local network**:
 
 - **Member** (default): sees only its own readings and shares them with the master;
 - **Master**: discovers every computer, shows their Macs, iPhones and UPS units, saves them in its
@@ -89,15 +89,23 @@ module from `linux/waybar/papaya.jsonc` and its style from `linux/waybar/papaya.
 
 ## Help
 
-The user guide is [`docs/HELP.md`](docs/HELP.md). The same file is shipped in the app and shown
-by **Help › PapayaPower Help** (⌘?) or the **?** button on macOS, and by **Menu › Help** on Linux.
+The user guide is [`docs/HELP.md`](docs/HELP.md). It is shown by **Menu › Help** on Linux.
+On macOS, **Help › PapayaPower Help** (⌘?) opens a searchable help in the language of the app.
 
 ## Versions
 
 Versioning follows [Semantic Versioning](https://semver.org): `MAJOR.MINOR.PATCH`.
 Each release is a `vX.Y.Z` tag. A macOS release bumps `macos/VERSION` and publishes a DMG.
 `linux/papayapower/__init__.py` changes only when the Linux app does (it stayed at 1.1.0
-through the macOS-only 1.1.1, 1.2.0 and 1.3.0).
+through the macOS-only 1.1.1, 1.2.0, 1.3.0 and 1.4.0).
+
+### 1.4.0 — 2026-12-29
+
+- **Five languages** on macOS: French, English, Dutch, German, Spanish, or the language of the system.
+- **Settings**: General holds login, theme, language and icon; readings and local network move to
+  Readings; a last tab, About, gives the version, the contact address and the log export.
+- **Help** can be searched.
+- **Log**: short and bounded, without names, addresses or tokens.
 
 ### 1.3.0 — 2026-12-06
 

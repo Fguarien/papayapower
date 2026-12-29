@@ -18,7 +18,7 @@ struct PapayaPowerApp: App {
         .windowResizability(.contentSize)
 
         // Every detail: overview, lifetime, raw keys, network, UPS, and the history.
-        Window("PapayaPower Details", id: "details") {
+        Window(tr("Détails PapayaPower"), id: "details") {
             MainView()
                 .environmentObject(model)
                 .frame(minWidth: 760, minHeight: 520)
@@ -26,29 +26,25 @@ struct PapayaPowerApp: App {
         .defaultSize(width: 900, height: 620)
         .commands {
             CommandGroup(after: .newItem) {
-                Button("Save Reading to History") {
+                Button(tr("Enregistrer le relevé")) {
                     if let m = model.mac { model.saveNow(m) }
                 }
                 .keyboardShortcut("s")
                 .disabled(model.mac == nil)
             }
             CommandGroup(replacing: .printItem) {
-                Button("Print Report…") { ReportPrinter.print(model.mac) }
+                Button(tr("Imprimer le rapport…")) { ReportPrinter.print(model.mac) }
                     .keyboardShortcut("p")
                     .disabled(model.mac == nil)
             }
-            HelpCommands()
-            CommandMenu("Devices") {
-                Button("Refresh") { model.refresh() }.keyboardShortcut("r")
-                Button("Scan for iPhone / iPad") { model.scanIOS() }.keyboardShortcut("r", modifiers: [.command, .shift])
+            CommandGroup(replacing: .help) {
+                Button(tr("Aide \(SocleApp.name)")) { HelpWindow.shared.show() }.keyboardShortcut("?")
+            }
+            CommandMenu(tr("Appareils")) {
+                Button(tr("Actualiser")) { model.refresh() }.keyboardShortcut("r")
+                Button(tr("Chercher les iPhone et iPad")) { model.scanIOS() }.keyboardShortcut("r", modifiers: [.command, .shift])
             }
         }
-
-        Window("PapayaPower Help", id: "help") {
-            HelpView()
-                .frame(minWidth: 640, minHeight: 420)
-        }
-        .defaultSize(width: 820, height: 600)
 
         Settings {
             SettingsView()
@@ -145,6 +141,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationWillFinishLaunching(_ notification: Notification) {
         Presence.apply()
+        Appearance.apply()
+        Journal.add("launch \(AppModel.version) (\(AppModel.build))")
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {

@@ -1,0 +1,2 @@
+NSLocalNetworkUsageDescription = "PapayaPower teilt Batteriewerte mit Ihren anderen Computern, liest USV-Geräte auf NUT-Servern und iPhones im WLAN.";
+NSBluetoothAlwaysUsageDescription = "PapayaPower liest den Batteriestand von Bluetooth-Zubehör, den das System nicht meldet.";

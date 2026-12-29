@@ -1,0 +1,2 @@
+NSLocalNetworkUsageDescription = "PapayaPower partage les relevés de batterie avec vos autres ordinateurs, lit les onduleurs des serveurs NUT et les iPhone en Wi-Fi.";
+NSBluetoothAlwaysUsageDescription = "PapayaPower lit le niveau des accessoires Bluetooth que le système ne donne pas.";

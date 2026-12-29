@@ -1,7 +1,6 @@
 import Foundation
 import SwiftUI
 import UserNotifications
-import ServiceManagement
 import PapayaCore
 
 /// User preferences, persisted in UserDefaults.
@@ -52,11 +51,11 @@ enum MenuBarStyle: String, CaseIterable, Identifiable {
     var id: String { rawValue }
     var label: String {
         switch self {
-        case .percent: return "Charge (%)"
-        case .time: return "Time remaining"
-        case .watts: return "Battery power (W)"
-        case .health: return "Battery health (%)"
-        case .iconOnly: return "Icon only"
+        case .percent: return tr("Charge (%)")
+        case .time: return tr("Temps restant")
+        case .watts: return tr("Puissance (W)")
+        case .health: return tr("Santé (%)")
+        case .iconOnly: return tr("Icône seule")
         }
     }
 }
@@ -73,9 +72,9 @@ enum AutoSave: String, CaseIterable, Identifiable {
     }
     var label: String {
         switch self {
-        case .off: return "Never"
-        case .daily: return "Once a day"
-        case .weekly: return "Once a week"
+        case .off: return tr("Jamais")
+        case .daily: return tr("Une fois par jour")
+        case .weekly: return tr("Une fois par semaine")
         }
     }
 }
@@ -334,12 +333,12 @@ final class AppModel: ObservableObject {
             let pct = defaults.integer(forKey: Pref.notifyPercent)
             if pct > 0, let c = m.chargePercent {
                 alert(key: "mac-pct", when: c <= Double(pct), clearWhen: c > Double(pct) + 3,
-                      title: "Battery low", body: "This Mac is at \(Int(c)) %.")
+                      title: tr("Batterie faible"), body: tr("Ce Mac est à \(Int(c)) %."))
             }
             let mins = defaults.integer(forKey: Pref.notifyMinutes)
             if mins > 0, let t = m.timeToEmpty {
                 alert(key: "mac-min", when: t <= mins, clearWhen: t > mins + 5,
-                      title: "Battery low", body: "About \(Format.minutes(t)) of battery left.")
+                      title: tr("Batterie faible"), body: tr("Il reste environ \(Format.minutes(t))."))
             }
         } else {
             alerted.remove("mac-pct")
@@ -351,7 +350,7 @@ final class AppModel: ObservableObject {
                 guard let c = d.chargePercent else { continue }
                 alert(key: "ios-\(d.deviceID)", when: c <= Double(iosPct) && d.isCharging != true,
                       clearWhen: c > Double(iosPct) + 3 || d.isCharging == true,
-                      title: "\(d.deviceName) battery low", body: "\(d.deviceName) is at \(Int(c)) %.")
+                      title: tr("\(d.deviceName) : batterie faible"), body: tr("\(d.deviceName) est à \(Int(c)) %."))
             }
         }
         let pPct = defaults.integer(forKey: Pref.notifyPeripheralPercent)
@@ -359,17 +358,17 @@ final class AppModel: ObservableObject {
             for (_, p) in allPeripherals {
                 guard let c = p.lowest else { continue }
                 alert(key: "bt-\(p.id)", when: c <= Double(pPct), clearWhen: c > Double(pPct) + 5,
-                      title: "\(p.name) battery low",
-                      body: "\(p.name) is at \(p.summary)" + (p.host == MachineInfo.current.hostName ? "." : " (on \(p.host))."))
+                      title: tr("\(p.name) : batterie faible"),
+                      body: "\(p.name) : \(p.localizedSummary)" + (p.host == MachineInfo.current.hostName ? "." : " (\(p.host))."))
             }
         }
         if defaults.bool(forKey: Pref.notifyUPS) {
             for u in ups {
                 alert(key: "ups-ob-\(u.id)", when: u.onBattery == true, clearWhen: u.onBattery == false,
-                      title: "\(u.name): on battery",
-                      body: "Mains power lost." + (u.runtimeSeconds.map { " Runtime ≈ \(Format.minutes($0 / 60))." } ?? ""))
+                      title: tr("\(u.name) : sur batterie"),
+                      body: tr("Le secteur est coupé.") + (u.runtimeSeconds.map { " " + tr("Autonomie : environ \(Format.minutes($0 / 60)).") } ?? ""))
                 alert(key: "ups-lb-\(u.id)", when: u.lowBattery, clearWhen: !u.lowBattery,
-                      title: "\(u.name): battery low", body: "The UPS reports a low battery.")
+                      title: tr("\(u.name) : batterie faible"), body: tr("L'onduleur signale une batterie faible."))
             }
         }
     }
@@ -403,7 +402,7 @@ final class AppModel: ObservableObject {
         let ups = self.ups + fresh.flatMap { $0.ups }
         let peripherals = self.peripherals + fresh.flatMap { $0.peripherals ?? [] }
         guard !battery.isEmpty || !ups.isEmpty || !peripherals.isEmpty else {
-            lastPush = (Date(), "skipped: nothing to publish")
+            lastPush = (Date(), tr("rien à publier"))
             return
         }
         Task {
@@ -411,8 +410,10 @@ final class AppModel: ObservableObject {
             do {
                 let code = try await gw.push(battery: battery, ups: ups, peripherals: peripherals)
                 result = (200..<300).contains(code) ? "OK (\(code))" : "HTTP \(code)"
+                if !(200..<300).contains(code) { Journal.add("push: HTTP \(code)") }
             } catch {
                 result = error.localizedDescription
+                Journal.add("push: error \((error as NSError).code)")
             }
             self.lastPush = (Date(), result)
         }
@@ -463,19 +464,6 @@ final class AppModel: ObservableObject {
         return ""
     }
 
-    // MARK: - Login item
-
-    var launchAtLogin: Bool {
-        get { SMAppService.mainApp.status == .enabled }
-        set {
-            do {
-                if newValue { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
-            } catch {
-                NSLog("PapayaPower: login item: \(error)")
-            }
-            objectWillChange.send()
-        }
-    }
 }
 
 /// Lock-protected copy of this Mac's readings for the peer server queue.

@@ -1,0 +1,2 @@
+NSLocalNetworkUsageDescription = "PapayaPower deelt batterijmetingen met uw andere computers, leest UPS-apparaten op NUT-servers en iPhones via wifi.";
+NSBluetoothAlwaysUsageDescription = "PapayaPower leest het niveau van Bluetooth-accessoires die het systeem niet meldt.";

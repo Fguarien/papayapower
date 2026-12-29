@@ -12,8 +12,16 @@ struct HistoryView: View {
     @State private var confirmDeleteAll = false
 
     enum Metric: String, CaseIterable, Identifiable {
-        case health = "Health", capacity = "Full charge (mAh)", cycles = "Cycles", temperature = "Temperature"
+        case health, capacity, cycles, temperature
         var id: String { rawValue }
+        var title: String {
+            switch self {
+            case .health: return tr("Santé")
+            case .capacity: return tr("Pleine charge (mAh)")
+            case .cycles: return tr("Cycles")
+            case .temperature: return tr("Température")
+            }
+        }
     }
 
     var devices: [(id: String, name: String, kind: DeviceKind)] {
@@ -32,23 +40,23 @@ struct HistoryView: View {
         // second sidebar, so the window keeps a single split view.
         VStack(spacing: 0) {
             HStack(spacing: 12) {
-                Picker("Device", selection: $deviceID) {
+                Picker(tr("Appareil"), selection: $deviceID) {
                     ForEach(devices, id: \.id) { d in
                         Label(d.name, systemImage: d.kind == .ios ? "iphone" : "laptopcomputer").tag(Optional(d.id))
                     }
                 }
                 .frame(maxWidth: 260)
                 Picker("", selection: $metric) {
-                    ForEach(Metric.allCases) { Text($0.rawValue).tag($0) }
+                    ForEach(Metric.allCases) { Text($0.title).tag($0) }
                 }
                 .pickerStyle(.segmented).labelsHidden()
             }
             .padding(10)
             .disabled(devices.isEmpty)
             if deviceID == nil {
-                ContentUnavailable(title: devices.isEmpty ? "No history yet" : "Select a device",
+                ContentUnavailable(title: devices.isEmpty ? tr("Pas encore d'historique") : tr("Choisissez un appareil"),
                                    symbol: "chart.xyaxis.line",
-                                   message: devices.isEmpty ? "Readings are saved automatically (Settings › History), or with ⌘S." : "")
+                                   message: devices.isEmpty ? tr("Les relevés s'enregistrent seuls (Réglages › Historique) ou avec ⌘S.") : "")
             } else {
                 chart.frame(height: 220).padding(.horizontal, 16)
                 table
@@ -58,24 +66,24 @@ struct HistoryView: View {
         .toolbar {
             ToolbarItemGroup {
                 Button { exportCSV() } label: { Image(systemName: "square.and.arrow.up") }
-                    .help("Export CSV").disabled(deviceID == nil)
+                    .help(tr("Exporter en CSV")).disabled(deviceID == nil)
                 Button { confirmDelete = true } label: { Image(systemName: "trash") }
-                    .help("Delete selected readings").disabled(selection.isEmpty)
+                    .help(tr("Supprimer les relevés choisis")).disabled(selection.isEmpty)
                 Menu {
-                    Button("Delete History of This Device…", role: .destructive) { confirmDeleteAll = true }
+                    Button(tr("Supprimer l'historique de cet appareil…"), role: .destructive) { confirmDeleteAll = true }
                 } label: { Image(systemName: "ellipsis.circle") }
-                    .help("More").disabled(deviceID == nil)
+                    .help(tr("Plus")).disabled(deviceID == nil)
             }
         }
-        .confirmationDialog("Delete \(selection.count) reading(s)?", isPresented: $confirmDelete) {
-            Button("Delete", role: .destructive) {
+        .confirmationDialog(tr("Supprimer les relevés choisis (\(selection.count)) ?"), isPresented: $confirmDelete) {
+            Button(tr("Supprimer"), role: .destructive) {
                 model.history?.delete(ids: Array(selection))
                 selection = []
                 model.historyRevision += 1
             }
         }
-        .confirmationDialog("Delete the whole history of this device?", isPresented: $confirmDeleteAll) {
-            Button("Delete All", role: .destructive) {
+        .confirmationDialog(tr("Supprimer tout l'historique de cet appareil ?"), isPresented: $confirmDeleteAll) {
+            Button(tr("Tout supprimer"), role: .destructive) {
                 if let deviceID { model.history?.deleteAll(deviceID: deviceID) }
                 deviceID = nil
                 model.historyRevision += 1
@@ -96,14 +104,14 @@ struct HistoryView: View {
     var chart: some View {
         let points = entries.compactMap { e in value(e).map { (e.timestamp, $0) } }
         if points.count < 2 {
-            Text("At least two readings are needed for a chart.").foregroundStyle(.secondary)
+            Text(tr("Il faut au moins deux relevés pour un graphique.")).foregroundStyle(.secondary)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
             Chart(points, id: \.0) { p in
-                LineMark(x: .value("Date", p.0), y: .value(metric.rawValue, p.1))
+                LineMark(x: .value(tr("Date"), p.0), y: .value(metric.title, p.1))
                     .foregroundStyle(Color(red: 0.95, green: 0.55, blue: 0.15))
                     .interpolationMethod(.monotone)
-                PointMark(x: .value("Date", p.0), y: .value(metric.rawValue, p.1))
+                PointMark(x: .value(tr("Date"), p.0), y: .value(metric.title, p.1))
                     .symbolSize(14)
                     .foregroundStyle(Color(red: 0.95, green: 0.55, blue: 0.15))
             }
@@ -113,17 +121,17 @@ struct HistoryView: View {
 
     var table: some View {
         Table(entries, selection: $selection) {
-            TableColumn("Date") { Text($0.timestamp.formatted(date: .abbreviated, time: .shortened)) }
+            TableColumn(tr("Date")) { Text($0.timestamp.formatted(date: .abbreviated, time: .shortened)) }
                 .width(min: 140, ideal: 160)
-            TableColumn("Charge") { Text($0.chargePercent.map { String(format: "%.0f %%", $0) } ?? "—") }
+            TableColumn(tr("Charge")) { Text($0.chargePercent.map { String(format: "%.0f %%", $0) } ?? "—") }
                 .width(60)
-            TableColumn("Health") { Text($0.health.map { String(format: "%.1f %%", $0 * 100) } ?? "—") }
+            TableColumn(tr("Santé")) { Text($0.health.map { String(format: "%.1f %%", $0 * 100) } ?? "—") }
                 .width(70)
-            TableColumn("Full / design") { e in
+            TableColumn(tr("Pleine / d'origine")) { e in
                 Text(e.fullChargeCapacity.map { f in "\(f) / \(e.designCapacity.map(String.init) ?? "?") mAh" } ?? "—")
             }
-            TableColumn("Cycles") { Text($0.cycleCount.map(String.init) ?? "—") }.width(60)
-            TableColumn("Temp.") { Text($0.temperature.map { String(format: "%.1f °C", $0) } ?? "—") }.width(70)
+            TableColumn(tr("Cycles")) { Text($0.cycleCount.map(String.init) ?? "—") }.width(60)
+            TableColumn(tr("Temp.")) { Text($0.temperature.map { String(format: "%.1f °C", $0) } ?? "—") }.width(70)
         }
     }
 
