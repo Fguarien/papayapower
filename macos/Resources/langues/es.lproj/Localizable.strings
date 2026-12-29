@@ -346,3 +346,4 @@
 "Le journal contient des événements, des codes d'erreur et des nombres : ni nom d'app, ni adresse, ni jeton." = "El registro contiene eventos, códigos de error y números: ni nombres de apps, ni direcciones, ni tokens.";
 "Rien trouvé pour « %@ »." = "Nada encontrado para «%@».";
 "Chercher dans l'aide" = "Buscar en la ayuda";
+"À autoriser dans Réglages Système, Général, Ouverture." = "Autorícelo en Ajustes del Sistema, General, Ítems de inicio.";

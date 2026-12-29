@@ -346,3 +346,4 @@
 "Le journal contient des événements, des codes d'erreur et des nombres : ni nom d'app, ni adresse, ni jeton." = "The log contains events, error codes and numbers: no app names, addresses or tokens.";
 "Rien trouvé pour « %@ »." = "Nothing found for “%@”.";
 "Chercher dans l'aide" = "Search Help";
+"À autoriser dans Réglages Système, Général, Ouverture." = "Allow it in System Settings, General, Login Items.";
