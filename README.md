@@ -97,7 +97,12 @@ On macOS, **Help › PapayaPower Help** (⌘?) opens a searchable help in the la
 Versioning follows [Semantic Versioning](https://semver.org): `MAJOR.MINOR.PATCH`.
 Each release is a `vX.Y.Z` tag. A macOS release bumps `macos/VERSION` and publishes a DMG.
 `linux/papayapower/__init__.py` changes only when the Linux app does (it stayed at 1.1.0
-through the macOS-only 1.1.1, 1.2.0, 1.3.0 and 1.4.0).
+through the macOS-only 1.1.1, 1.2.0, 1.3.0, 1.4.0 and 1.4.1).
+
+### 1.4.1 — 2026-12-29
+
+- Reading the other computers of the local network no longer relies on a value that the Swift
+  compiler breaks in optimised builds, which can crash the app.
 
 ### 1.4.0 — 2026-12-29
 
