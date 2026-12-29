@@ -5,21 +5,22 @@ import PapayaCore
 struct SettingsView: View {
     var body: some View {
         TabView {
-            GeneralSettings().tabItem { Label("General", systemImage: "gearshape") }
-            MenuBarSettings().tabItem { Label("Menu Bar", systemImage: "battery.75") }
-            NotificationSettings().tabItem { Label("Notifications", systemImage: "bell") }
-            HistorySettings().tabItem { Label("History", systemImage: "clock") }
-            UPSSettings().tabItem { Label("UPS", systemImage: "powerplug") }
-            ExportSettings().tabItem { Label("Monitoring", systemImage: "antenna.radiowaves.left.and.right") }
-            PrintingSettings().tabItem { Label("Printing", systemImage: "printer") }
+            GeneralTab().tabItem { Label(tr("Général"), systemImage: "gearshape") }
+            ReadingSettings().tabItem { Label(tr("Relevés"), systemImage: "gauge.medium") }
+            MenuBarSettings().tabItem { Label(tr("Barre des menus"), systemImage: "battery.75") }
+            NotificationSettings().tabItem { Label(tr("Notifications"), systemImage: "bell") }
+            HistorySettings().tabItem { Label(tr("Historique"), systemImage: "clock") }
+            UPSSettings().tabItem { Label(tr("Onduleurs"), systemImage: "powerplug") }
+            ExportSettings().tabItem { Label(tr("Supervision"), systemImage: "antenna.radiowaves.left.and.right") }
+            PrintingSettings().tabItem { Label(tr("Impression"), systemImage: "printer") }
+            AboutTab().tabItem { Label(tr("À propos"), systemImage: "info.circle") }
         }
-        .frame(width: 520)
-        .padding(20)
+        .frame(width: 800, height: 480)
         .background(WindowBridgeInstaller())
     }
 }
 
-struct GeneralSettings: View {
+struct ReadingSettings: View {
     @EnvironmentObject var model: AppModel
     @AppStorage(Pref.refreshSeconds) private var refresh = 10
     @AppStorage(Pref.iosEnabled) private var ios = true
@@ -31,81 +32,69 @@ struct GeneralSettings: View {
 
     var body: some View {
         Form {
-            Toggle("Open at login", isOn: Binding(get: { model.launchAtLogin }, set: { model.launchAtLogin = $0 }))
-            Picker("Refresh every", selection: $refresh) {
+            Picker(tr("Actualiser toutes les"), selection: $refresh) {
                 ForEach([2, 5, 10, 30, 60], id: \.self) { Text("\($0) s").tag($0) }
             }
             .onChange(of: refresh) { _ in model.schedule() }
-            Toggle("Look for iPhone and iPad", isOn: $ios)
+            Toggle(tr("Chercher les iPhone et iPad"), isOn: $ios)
                 .disabled(!IOSDevices.shared.isAvailable)
-            Picker("Scan devices every", selection: $iosScan) {
+            Picker(tr("Chercher les appareils toutes les"), selection: $iosScan) {
                 ForEach([60, 120, 300, 900], id: \.self) { Text("\($0 / 60) min").tag($0) }
             }
             .disabled(!ios)
             .onChange(of: iosScan) { _ in model.schedule() }
-            Text("A device must trust this Mac (tap “Trust” once over USB). For Wi-Fi, enable “Show this iPhone when on Wi-Fi” in Finder.")
+            Text(tr("L'appareil doit faire confiance à ce Mac (toucher « Se fier » une fois, en USB). En Wi-Fi : cocher « Afficher cet iPhone en Wi-Fi » dans le Finder."))
                 .font(.caption).foregroundStyle(.secondary)
-            Toggle("Read Bluetooth keyboards, mice and headphones", isOn: $peripherals)
+            Toggle(tr("Lire les claviers, souris et casques Bluetooth"), isOn: $peripherals)
                 .onChange(of: peripherals) { _ in model.readPeripherals() }
-            Section("Local network") {
-                Picker("Role", selection: $role) {
-                    Text("Member — sees only its own readings").tag("member")
-                    Text("Master — sees every computer").tag("master")
+            Section(tr("Réseau local")) {
+                Picker(tr("Rôle"), selection: $role) {
+                    Text(tr("Membre : ne voit que ses relevés")).tag("member")
+                    Text(tr("Maître : voit tous les ordinateurs")).tag("master")
                 }
                 .onChange(of: role) { _ in model.applyNetworkPrefs() }
-                Toggle("Share this Mac's readings with the master", isOn: $share)
+                Toggle(tr("Partager les relevés de ce Mac avec le maître"), isOn: $share)
                     .onChange(of: share) { _ in model.applyNetworkPrefs() }
-                SecureField("Network key (optional)", text: $networkKey)
-                Text("A master finds every computer running PapayaPower, saves their readings in its history and publishes them to the Pushgateway. With a network key, members answer only a master that has the same key. Read-only, local addresses only.")
+                SecureField(tr("Clé réseau (facultative)"), text: $networkKey)
+                Text(tr("Le maître trouve les ordinateurs où PapayaPower tourne, garde leurs relevés et les publie vers le Pushgateway. Avec une clé réseau, un membre ne répond qu'à un maître qui a la même. Lecture seule, réseau local seulement."))
                     .font(.caption).foregroundStyle(.secondary)
             }
         }
+        .formStyle(.grouped)
     }
 }
 
 struct MenuBarSettings: View {
     @EnvironmentObject var model: AppModel
     @AppStorage(Pref.menuBarEnabled) private var menuBar = true
-    @AppStorage(Pref.dockIconEnabled) private var dock = false
     @AppStorage(Pref.menuBarShowIcon) private var showIcon = true
     @AppStorage(Pref.menuBarStyle) private var style = MenuBarStyle.percent.rawValue
     @AppStorage(Pref.menuBarSource) private var source = "auto"
 
     var body: some View {
         Form {
-            Toggle("Show in the menu bar", isOn: $menuBar)
-                .onChange(of: menuBar) { on in
-                    if !on && !dock { dock = true }
-                    Presence.apply()
-                }
-            Toggle("Show in the Dock", isOn: $dock)
-                .onChange(of: dock) { on in
-                    if !on && !menuBar { menuBar = true }
-                    Presence.apply()
-                }
-            Text("At least one stays on. With only the Dock, click the icon to open the window; closing the last window quits PapayaPower. The Dock icon applies immediately.")
-                .font(.caption).foregroundStyle(.secondary)
             Group {
-                Toggle("Battery icon", isOn: $showIcon)
-                Picker("Text", selection: $style) {
+                Toggle(tr("Icône de batterie"), isOn: $showIcon)
+                Picker(tr("Texte"), selection: $style) {
                     ForEach(MenuBarStyle.allCases) { Text($0.label).tag($0.rawValue) }
                 }
-                Picker("Follow", selection: $source) {
-                    Text("Automatic").tag("auto")
-                    if model.mac != nil { Text("This Mac").tag("mac") }
+                Picker(tr("Suivre"), selection: $source) {
+                    Text(tr("Automatique")).tag("auto")
+                    if model.mac != nil { Text(tr("Ce Mac")).tag("mac") }
                     ForEach(model.ios, id: \.deviceID) { Text($0.deviceName).tag("ios:" + $0.deviceID) }
-                    ForEach(model.ups) { Text("UPS · " + $0.name).tag("ups:" + $0.id) }
+                    ForEach(model.ups) { Text(tr("Onduleur · \($0.name)")).tag("ups:" + $0.id) }
                 }
-                LabeledContent("Preview") {
+                LabeledContent(tr("Aperçu")) {
                     MenuBarLabel().environmentObject(model)
                         .padding(.horizontal, 8).padding(.vertical, 3)
                         .background(RoundedRectangle(cornerRadius: 5).fill(Color.secondary.opacity(0.12)))
                 }
             }
             .disabled(!menuBar)
-            Text("Automatic follows this Mac's battery; on a Mac without one, a UPS (the one on battery first), then an iPhone or iPad.")
+            Text(tr("Automatique suit la batterie de ce Mac. Sans batterie : un onduleur (d'abord celui qui est sur batterie), puis un iPhone ou un iPad."))
                 .font(.caption).foregroundStyle(.secondary)
         }
+        .formStyle(.grouped)
     }
 }
 
@@ -119,21 +108,22 @@ struct NotificationSettings: View {
 
     var body: some View {
         Form {
-            Toggle("Send notifications", isOn: $enabled)
+            Toggle(tr("Envoyer des notifications"), isOn: $enabled)
             Group {
-                stepper("Mac battery below \(percent) %", $percent, 0...95)
-                stepper(minutes == 0 ? "Mac remaining time: off" : "Mac remaining time below \(minutes) min",
+                stepper(tr("Batterie du Mac sous \(percent) %"), $percent, 0...95)
+                stepper(minutes == 0 ? tr("Temps restant du Mac : désactivé") : tr("Temps restant du Mac sous \(minutes) min"),
                         $minutes, 0...120)
-                stepper(iosPercent == 0 ? "iPhone / iPad: off" : "iPhone / iPad below \(iosPercent) %",
+                stepper(iosPercent == 0 ? tr("iPhone et iPad : désactivé") : tr("iPhone et iPad sous \(iosPercent) %"),
                         $iosPercent, 0...95)
-                stepper(btPercent == 0 ? "Bluetooth accessories: off" : "Bluetooth accessory below \(btPercent) %",
+                stepper(btPercent == 0 ? tr("Accessoires Bluetooth : désactivé") : tr("Accessoire Bluetooth sous \(btPercent) %"),
                         $btPercent, 0...95)
-                Toggle("UPS switches to battery or runs low", isOn: $ups)
+                Toggle(tr("Onduleur sur batterie ou presque vide"), isOn: $ups)
             }
             .disabled(!enabled)
-            Text("Each alert fires once when the threshold is crossed, and re-arms when the level is back above it.")
+            Text(tr("Chaque alerte part une fois au passage du seuil, puis se réarme quand le niveau remonte."))
                 .font(.caption).foregroundStyle(.secondary)
         }
+        .formStyle(.grouped)
     }
 
     /// Stepper first, text on its right — same column as the checkboxes.
@@ -151,17 +141,18 @@ struct HistorySettings: View {
 
     var body: some View {
         Form {
-            Picker("Save readings automatically", selection: $autoSave) {
+            Picker(tr("Enregistrer les relevés"), selection: $autoSave) {
                 ForEach(AutoSave.allCases) { Text($0.label).tag($0.rawValue) }
             }
             if let url = model.history?.url {
-                LabeledContent("Database") {
+                LabeledContent(tr("Base de données")) {
                     Button(url.lastPathComponent) { NSWorkspace.shared.activateFileViewerSelecting([url]) }
                         .buttonStyle(.link)
                 }
             }
-            Text("Readings stay on this Mac. ⌘S saves one now.").font(.caption).foregroundStyle(.secondary)
+            Text(tr("Les relevés restent sur ce Mac. ⌘S en enregistre un tout de suite.")).font(.caption).foregroundStyle(.secondary)
         }
+        .formStyle(.grouped)
     }
 }
 
@@ -171,17 +162,18 @@ struct UPSSettings: View {
 
     var body: some View {
         Form {
-            Text("A UPS plugged into this Mac by USB is detected by macOS itself — nothing to set up.")
+            Text(tr("macOS détecte seul un onduleur branché en USB : rien à régler."))
                 .font(.callout)
-            TextField("NUT servers", text: $hosts, prompt: Text("nas.local, 10.0.0.5:3493"))
+            TextField(tr("Serveurs NUT"), text: $hosts, prompt: Text("nas.local, 10.0.0.5:3493"))
                 .onSubmit { model.refresh() }
-            Text("Network UPS Tools servers (upsd) to read, comma-separated. Read-only: no login needed.")
+            Text(tr("Serveurs Network UPS Tools (upsd) à lire, séparés par des virgules. Lecture seule, sans identifiant."))
                 .font(.caption).foregroundStyle(.secondary)
             if let e = model.nutError {
                 Text(e).font(.caption).foregroundStyle(.orange)
             }
-            Button("Test now") { model.refresh() }
+            Button(tr("Tester")) { model.refresh() }
         }
+        .formStyle(.grouped)
     }
 }
 
@@ -195,18 +187,18 @@ struct ExportSettings: View {
 
     var body: some View {
         Form {
-            Toggle("Publish to a Prometheus Pushgateway", isOn: $enabled)
+            Toggle(tr("Publier vers un Pushgateway Prometheus"), isOn: $enabled)
             Group {
                 TextField("URL", text: $url, prompt: Text("http://pushgateway:9091"))
-                TextField("User", text: $user)
-                SecureField("Password", text: $password)
+                TextField(tr("Utilisateur"), text: $user)
+                SecureField(tr("Mot de passe"), text: $password)
                     .onSubmit { Keychain.set("pushgateway", password) }
-                Picker("Every", selection: $seconds) {
+                Picker(tr("Toutes les"), selection: $seconds) {
                     ForEach([60, 300, 900], id: \.self) { Text("\($0 / 60) min").tag($0) }
                 }
                 .onChange(of: seconds) { _ in model.schedule() }
                 HStack {
-                    Button("Push now") {
+                    Button(tr("Envoyer")) {
                         Keychain.set("pushgateway", password)
                         model.push()
                     }
@@ -217,9 +209,10 @@ struct ExportSettings: View {
                 }
             }
             .disabled(!enabled)
-            Text("Metrics papaya_battery_* and papaya_ups_*, job “papayapower”, instance = this Mac's name. The password is kept in the Keychain.")
+            Text(tr("Mesures papaya_battery_* et papaya_ups_*, job « papayapower », instance = nom de ce Mac. Le mot de passe est dans le Trousseau."))
                 .font(.caption).foregroundStyle(.secondary)
         }
+        .formStyle(.grouped)
         .onDisappear { Keychain.set("pushgateway", password) }
     }
 }
@@ -230,26 +223,27 @@ struct PrintingSettings: View {
 
     var body: some View {
         Form {
-            templateRow("Mac report template", $macTemplate)
-            templateRow("iPhone / iPad report template", $iosTemplate)
-            Text("An HTML file with placeholders such as $MAC_BATTERY_HEALTH_PERCENT, $MAC_BATTERY_CYCLECOUNT, $IOS_BATTERY_MAH, $REPORT_CREATION. Leave empty for the built-in template.")
+            templateRow(tr("Modèle de rapport du Mac"), $macTemplate)
+            templateRow(tr("Modèle de rapport iPhone et iPad"), $iosTemplate)
+            Text(tr("Un fichier HTML avec des repères comme $MAC_BATTERY_HEALTH_PERCENT, $MAC_BATTERY_CYCLECOUNT, $IOS_BATTERY_MAH, $REPORT_CREATION. Vide : le modèle intégré."))
                 .font(.caption).foregroundStyle(.secondary)
-            Button("Save Built-in Templates…") { ReportPrinter.saveDefaultTemplates() }
+            Button(tr("Enregistrer les modèles intégrés…")) { ReportPrinter.saveDefaultTemplates() }
         }
+        .formStyle(.grouped)
     }
 
     func templateRow(_ title: String, _ binding: Binding<String>) -> some View {
         LabeledContent(title) {
             HStack {
-                Text(binding.wrappedValue.isEmpty ? "Built-in" : (binding.wrappedValue as NSString).lastPathComponent)
+                Text(binding.wrappedValue.isEmpty ? tr("Intégré") : (binding.wrappedValue as NSString).lastPathComponent)
                     .foregroundStyle(.secondary)
-                Button("Choose…") {
+                Button(tr("Choisir…")) {
                     let p = NSOpenPanel()
                     p.allowedContentTypes = [.html]
                     if p.runModal() == .OK, let u = p.url { binding.wrappedValue = u.path }
                 }
                 if !binding.wrappedValue.isEmpty {
-                    Button("Reset") { binding.wrappedValue = "" }
+                    Button(tr("Réinitialiser")) { binding.wrappedValue = "" }
                 }
             }
         }

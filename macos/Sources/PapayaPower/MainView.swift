@@ -17,7 +17,7 @@ struct MainView: View {
     var body: some View {
         NavigationSplitView {
             List(selection: $model.detailsSelection) {
-                Section("This Mac") {
+                Section(tr("Ce Mac")) {
                     Label(MachineInfo.current.displayName, systemImage: "laptopcomputer")
                         .tag(SidebarItem.mac)
                 }
@@ -28,20 +28,20 @@ struct MainView: View {
                             .tag(SidebarItem.ios(d.deviceID))
                     }
                     if model.ios.isEmpty {
-                        Text(IOSDevices.shared.isAvailable ? "Connect a device by USB, or enable Wi-Fi sync."
-                                                           : "iOS support unavailable on this Mac.")
+                        Text(IOSDevices.shared.isAvailable ? tr("Branchez un appareil en USB ou activez la synchro Wi-Fi.")
+                                                           : tr("iOS n'est pas pris en charge sur ce Mac."))
                             .font(.caption).foregroundStyle(.secondary)
                     }
                 } header: {
                     HStack {
-                        Text("iPhone & iPad")
+                        Text(tr("iPhone et iPad"))
                         Spacer()
                         if model.iosScanning { ProgressView().controlSize(.mini) }
                     }
                 }
                 // Only once a UPS shows up (or a configured NUT server fails, so the error is seen).
                 if !model.ups.isEmpty || model.nutError != nil {
-                    Section("UPS") {
+                    Section(tr("Onduleurs")) {
                         ForEach(model.ups) { u in
                             Label(u.name, systemImage: u.onBattery == true ? "bolt.slash" : "powerplug")
                                 .badge(u.chargePercent.map { "\(Int($0)) %" } ?? "")
@@ -60,14 +60,14 @@ struct MainView: View {
                     }
                 }
                 if model.isMaster && !model.peers.isEmpty {
-                    Section("Network") {
+                    Section(tr("Réseau")) {
                         ForEach(model.peers) { p in
                             if let r = p.readings {
                                 ForEach(r.batteries, id: \.deviceID) { b in
                                     Label {
                                         VStack(alignment: .leading, spacing: 1) {
                                             Text(b.kind == .mac ? p.name : b.deviceName)
-                                            Text(b.kind == .mac ? b.deviceName : "via \(p.name)")
+                                            Text(b.kind == .mac ? b.deviceName : tr("par \(p.name)"))
                                                 .font(.caption2).foregroundStyle(.secondary)
                                         }
                                     } icon: {
@@ -85,18 +85,18 @@ struct MainView: View {
                                     PeripheralRow(p: d, via: p.name).tag(SidebarItem.peripheral(p.name, d.id))
                                 }
                                 if r.batteries.isEmpty && r.ups.isEmpty && (r.peripherals ?? []).isEmpty {
-                                    Label("\(p.name) — no battery", systemImage: "desktopcomputer")
+                                    Label(tr("\(p.name) : pas de batterie"), systemImage: "desktopcomputer")
                                         .foregroundStyle(.secondary)
                                 }
                             } else {
-                                Label("\(p.name) — \(p.error ?? "connecting…")", systemImage: "wifi.exclamationmark")
+                                Label("\(p.name) — \(p.error ?? tr("connexion…"))", systemImage: "wifi.exclamationmark")
                                     .foregroundStyle(.secondary)
                             }
                         }
                     }
                 }
-                Section("History") {
-                    Label("Saved readings", systemImage: "chart.xyaxis.line")
+                Section(tr("Historique")) {
+                    Label(tr("Relevés enregistrés"), systemImage: "chart.xyaxis.line")
                         .tag(SidebarItem.history)
                 }
             }
@@ -115,20 +115,20 @@ struct MainView: View {
                 if let d = model.ios.first(where: { $0.deviceID == id }) {
                     BatteryDetailView(snapshot: d)
                 } else {
-                    ContentUnavailable(title: "Device gone", symbol: "iphone.slash")
+                    ContentUnavailable(title: tr("Appareil absent"), symbol: "iphone.slash")
                 }
             case .ups(let id):
                 if let u = model.ups.first(where: { $0.id == id }) {
                     UPSDetailView(ups: u)
                 } else {
-                    ContentUnavailable(title: "UPS gone", symbol: "powerplug")
+                    ContentUnavailable(title: tr("Onduleur absent"), symbol: "powerplug")
                 }
             case .peerBattery(let peer, let id):
                 if let r = model.peers.first(where: { $0.name == peer })?.readings,
                    let b = r.batteries.first(where: { $0.deviceID == id }) {
                     BatteryDetailView(snapshot: b)
                 } else {
-                    ContentUnavailable(title: "Not reachable", symbol: "wifi.exclamationmark")
+                    ContentUnavailable(title: tr("Injoignable"), symbol: "wifi.exclamationmark")
                 }
             case .peripheral(let peer, let id):
                 let list = peer.isEmpty ? model.peripherals
@@ -136,21 +136,21 @@ struct MainView: View {
                 if let d = list.first(where: { $0.id == id }) {
                     PeripheralDetailView(p: d)
                 } else {
-                    ContentUnavailable(title: "Accessory gone", symbol: "dot.radiowaves.left.and.right")
+                    ContentUnavailable(title: tr("Accessoire absent"), symbol: "dot.radiowaves.left.and.right")
                 }
             case .peerUPS(let peer, let id):
                 if let r = model.peers.first(where: { $0.name == peer })?.readings,
                    let u = r.ups.first(where: { $0.id == id }) {
                     UPSDetailView(ups: u)
                 } else {
-                    ContentUnavailable(title: "Not reachable", symbol: "wifi.exclamationmark")
+                    ContentUnavailable(title: tr("Injoignable"), symbol: "wifi.exclamationmark")
                 }
             }
         }
         .toolbar {
             ToolbarItemGroup {
                 Button { model.refresh(); model.scanIOS(); model.fetchPeers() } label: { Image(systemName: "arrow.clockwise") }
-                    .help("Refresh")
+                    .help(tr("Actualiser"))
                 HelpButton()
             }
         }
@@ -177,11 +177,11 @@ struct NoBatteryView: View {
     @EnvironmentObject var model: AppModel
     var body: some View {
         ContentUnavailable(
-            title: "This Mac has no battery",
+            title: tr("Ce Mac n'a pas de batterie"),
             symbol: "powerplug",
             message: model.ups.isEmpty
-                ? "PapayaPower still watches iPhones, iPads and UPS units. Plug a UPS in by USB, or add a NUT server in Settings."
-                : "Select a UPS or a device in the sidebar.")
+                ? tr("PapayaPower suit quand même les iPhone, iPad et onduleurs. Branchez un onduleur en USB ou ajoutez un serveur NUT dans les Réglages.")
+                : tr("Choisissez un onduleur ou un appareil dans la barre latérale."))
     }
 }
 
@@ -195,9 +195,9 @@ struct BatteryDetailView: View {
     var body: some View {
         VStack(spacing: 0) {
             Picker("", selection: $tab) {
-                Text("Overview").tag(0)
-                Text("Lifetime").tag(1)
-                Text("Advanced").tag(2)
+                Text(tr("Vue d'ensemble")).tag(0)
+                Text(tr("Depuis l'origine")).tag(1)
+                Text(tr("Avancé")).tag(2)
             }
             .pickerStyle(.segmented)
             .labelsHidden()
@@ -215,11 +215,11 @@ struct BatteryDetailView: View {
         .toolbar {
             ToolbarItemGroup {
                 Button { model.saveNow(snapshot) } label: { Image(systemName: "square.and.arrow.down") }
-                    .help("Save this reading to the history")
+                    .help(tr("Enregistrer ce relevé dans l'historique"))
                 Button { ReportPrinter.print(snapshot) } label: { Image(systemName: "printer") }
-                    .help("Print a report")
+                    .help(tr("Imprimer un rapport"))
                 Button { ReportPrinter.export(snapshot) } label: { Image(systemName: "doc.richtext") }
-                    .help("Export the report as HTML")
+                    .help(tr("Exporter le rapport en HTML"))
             }
         }
     }
@@ -232,39 +232,39 @@ struct OverviewView: View {
         ScrollView {
             VStack(spacing: 22) {
                 HStack(spacing: 40) {
-                    Gauge(title: "Current charge", value: s.chargePercent.map { $0 / 100 },
+                    Gauge(title: tr("Charge actuelle"), value: s.chargePercent.map { $0 / 100 },
                           caption: chargeCaption, tint: chargeTint)
-                    Gauge(title: "Battery health", value: s.health,
+                    Gauge(title: tr("Santé de la batterie"), value: s.health,
                           caption: capacityCaption, tint: healthTint)
                 }
                 .padding(.top, 8)
 
                 Grid(alignment: .leading, horizontalSpacing: 24, verticalSpacing: 9) {
-                    row("Charge cycles", s.cycleCount.map { c in s.designCycleCount.map { "\(c) of \($0)" } ?? "\(c)" })
-                    row("Temperature", s.temperature.map(Format.temperature))
-                    row("Battery power", s.batteryWatts.map { w in
-                        Format.watts(w) + (w > 0.05 ? " (charging)" : w < -0.05 ? " (discharging)" : "")
+                    row(tr("Cycles de charge"), s.cycleCount.map { c in s.designCycleCount.map { tr("\(c) sur \($0)") } ?? "\(c)" })
+                    row(tr("Température"), s.temperature.map(Format.temperature))
+                    row(tr("Puissance de la batterie"), s.batteryWatts.map { w in
+                        Format.watts(w) + (w > 0.05 ? " (\(tr("en charge")))" : w < -0.05 ? " (\(tr("en décharge")))" : "")
                     })
-                    row("Voltage", s.voltage.map { String(format: "%.2f V", Double($0) / 1000) })
-                    row("Power adapter", s.adapterWatts.map { "\($0) W" + (s.adapterName.map { " · \($0)" } ?? "") })
-                    row(s.isCharging == true ? "Time to full" : "Time to empty",
+                    row(tr("Tension"), s.voltage.map { String(format: "%.2f V", Double($0) / 1000) })
+                    row(tr("Adaptateur secteur"), s.adapterWatts.map { "\($0) W" + (s.adapterName.map { " · \($0)" } ?? "") })
+                    row(s.isCharging == true ? tr("Pleine charge dans") : tr("Temps restant"),
                         (s.isCharging == true ? s.timeToFull : s.timeToEmpty).map(Format.minutes))
-                    row("Status", status)
+                    row(tr("État"), status)
                     Divider().gridCellColumns(2)
-                    row("Battery manufacturer", s.batteryManufacturer)
-                    row("Battery model", s.batteryModel)
-                    row("Battery serial", s.batterySerial)
-                    row("Manufactured", manufactured)
-                    row("Device serial", s.deviceSerial)
+                    row(tr("Fabricant de la batterie"), s.batteryManufacturer)
+                    row(tr("Modèle de la batterie"), s.batteryModel)
+                    row(tr("Numéro de série de la batterie"), s.batterySerial)
+                    row(tr("Fabriquée le"), manufactured)
+                    row(tr("Numéro de série de l'appareil"), s.deviceSerial)
                     if let cells = s.cellVoltages, !cells.isEmpty {
-                        row("Cell voltages", cells.map { String(format: "%.3f", Double($0) / 1000) }.joined(separator: " · ") + " V")
+                        row(tr("Tension des cellules"), cells.map { String(format: "%.3f", Double($0) / 1000) }.joined(separator: " · ") + " V")
                     }
                     if s.permanentFailure == true {
-                        row("Permanent failure", "Yes — the gauge flagged this battery")
+                        row(tr("Panne définitive"), tr("Oui, signalée par la jauge de la batterie"))
                     }
                 }
                 .frame(maxWidth: 560, alignment: .leading)
-                Text("Read \(s.timestamp.formatted(date: .omitted, time: .standard))")
+                Text(tr("Relevé à \(s.timestamp.formatted(date: .omitted, time: .standard))"))
                     .font(.caption).foregroundStyle(.tertiary)
             }
             .padding(24)
@@ -284,21 +284,21 @@ struct OverviewView: View {
 
     var chargeCaption: String {
         if let c = s.currentCapacity, let f = s.fullChargeCapacity, s.kind == .mac || f > 100 {
-            return "\(c) of \(f) mAh"
+            return tr("\(c) sur \(f) mAh")
         }
-        return s.isCharging == true ? "Charging" : ""
+        return s.isCharging == true ? tr("En charge") : ""
     }
 
     var capacityCaption: String {
-        guard let f = s.fullChargeCapacity, let d = s.designCapacity else { return "Not reported" }
-        return "\(f) of \(d) mAh design"
+        guard let f = s.fullChargeCapacity, let d = s.designCapacity else { return tr("Non communiqué") }
+        return tr("\(f) sur \(d) mAh d'origine")
     }
 
     var status: String? {
         var parts: [String] = []
-        if s.externalConnected == true { parts.append("on power adapter") } else if s.externalConnected == false { parts.append("on battery") }
-        if s.isCharging == true { parts.append("charging") }
-        if s.fullyCharged == true { parts.append("fully charged") }
+        if s.externalConnected == true { parts.append(tr("sur secteur")) } else if s.externalConnected == false { parts.append(tr("sur batterie")) }
+        if s.isCharging == true { parts.append(tr("en charge")) }
+        if s.fullyCharged == true { parts.append(tr("chargée")) }
         return parts.isEmpty ? nil : parts.joined(separator: ", ").capitalizedFirst
     }
 
@@ -306,7 +306,7 @@ struct OverviewView: View {
         guard let d = s.batteryManufactureDate else { return nil }
         var t = d.formatted(date: .abbreviated, time: .omitted)
         if let age = s.batteryAge, let y = age.year, let m = age.month {
-            t += " (" + (y > 0 ? "\(y) y " : "") + "\(m) mo)"
+            t += " (" + (y > 0 ? tr("\(y) a") + " " : "") + tr("\(m) mois") + ")"
         }
         return t
     }
@@ -363,46 +363,46 @@ struct LifetimeView: View {
                 Grid(alignment: .leading, horizontalSpacing: 24, verticalSpacing: 10) {
                     GridRow {
                         Text("").gridColumnAlignment(.leading)
-                        Text("Minimum").font(.caption).foregroundStyle(.secondary)
-                        Text("Average").font(.caption).foregroundStyle(.secondary)
-                        Text("Maximum").font(.caption).foregroundStyle(.secondary)
+                        Text(tr("Minimum")).font(.caption).foregroundStyle(.secondary)
+                        Text(tr("Moyenne")).font(.caption).foregroundStyle(.secondary)
+                        Text(tr("Maximum")).font(.caption).foregroundStyle(.secondary)
                     }
                     GridRow {
-                        Text("Temperature").foregroundStyle(.secondary)
+                        Text(tr("Température")).foregroundStyle(.secondary)
                         Text(l.minimumTemperature.map(Format.temperature) ?? "—")
                         Text(l.averageTemperature.map(Format.temperature) ?? "—")
                         Text(l.maximumTemperature.map(Format.temperature) ?? "—")
                     }
                     GridRow {
-                        Text("Pack voltage").foregroundStyle(.secondary)
+                        Text(tr("Tension de la batterie")).foregroundStyle(.secondary)
                         Text(l.minimumPackVoltage.map(volts) ?? "—")
                         Text("")
                         Text(l.maximumPackVoltage.map(volts) ?? "—")
                     }
                     GridRow {
-                        Text("Charge current").foregroundStyle(.secondary)
+                        Text(tr("Courant de charge")).foregroundStyle(.secondary)
                         Text(""); Text("")
                         Text(l.maximumChargeCurrent.map { "\($0) mA" } ?? "—")
                     }
                     GridRow {
-                        Text("Discharge current").foregroundStyle(.secondary)
+                        Text(tr("Courant de décharge")).foregroundStyle(.secondary)
                         Text(""); Text("")
                         Text(l.maximumDischargeCurrent.map { "\($0) mA" } ?? "—")
                     }
                     Divider().gridCellColumns(4)
                     GridRow {
-                        Text("Operating time").foregroundStyle(.secondary)
+                        Text(tr("Temps de fonctionnement")).foregroundStyle(.secondary)
                         Text(l.totalOperatingTime.map(hours) ?? "—").gridCellColumns(3)
                     }
                 }
                 .padding(28)
                 .frame(maxWidth: 620, alignment: .leading)
-                Text("Values recorded by the battery's gas gauge since it was made.")
+                Text(tr("Valeurs notées par la jauge de la batterie depuis sa fabrication."))
                     .font(.caption).foregroundStyle(.tertiary)
             }
         } else {
-            ContentUnavailable(title: "No lifetime data", symbol: "clock.badge.questionmark",
-                               message: "This battery's gauge does not report lifetime statistics.")
+            ContentUnavailable(title: tr("Pas de données depuis l'origine"), symbol: "clock.badge.questionmark",
+                               message: tr("La jauge de cette batterie ne donne pas ces statistiques."))
         }
     }
 
@@ -410,7 +410,7 @@ struct LifetimeView: View {
 
     func hours(_ h: Int) -> String {
         let days = Double(h) / 24
-        return "\(h) h (\(String(format: "%.0f", days)) days)"
+        return tr("\(h) h (\(Int(days.rounded())) jours)")
     }
 }
 
@@ -431,14 +431,14 @@ struct AdvancedView: View {
     var body: some View {
         VStack(spacing: 0) {
             Table(rows) {
-                TableColumn("Key", value: \.key).width(min: 180, ideal: 280)
-                TableColumn("Value") { Text($0.value).textSelection(.enabled) }
+                TableColumn(tr("Clé"), value: \.key).width(min: 180, ideal: 280)
+                TableColumn(tr("Valeur")) { Text($0.value).textSelection(.enabled) }
             }
             HStack {
-                TextField("Filter", text: $filter).textFieldStyle(.roundedBorder).frame(maxWidth: 260)
+                TextField(tr("Filtrer"), text: $filter).textFieldStyle(.roundedBorder).frame(maxWidth: 260)
                 Spacer()
-                Text("\(rows.count) keys").font(.caption).foregroundStyle(.secondary)
-                Button("Copy All") {
+                Text(tr("\(rows.count) clés")).font(.caption).foregroundStyle(.secondary)
+                Button(tr("Tout copier")) {
                     let text = rows.map { "\($0.key) = \($0.value)" }.joined(separator: "\n")
                     NSPasteboard.general.clearContents()
                     NSPasteboard.general.setString(text, forType: .string)
@@ -458,28 +458,28 @@ struct UPSDetailView: View {
         ScrollView {
             VStack(spacing: 22) {
                 HStack(spacing: 40) {
-                    Gauge(title: "UPS charge", value: ups.chargePercent.map { $0 / 100 },
-                          caption: ups.onBattery == true ? "On battery" : "On mains",
+                    Gauge(title: tr("Charge de l'onduleur"), value: ups.chargePercent.map { $0 / 100 },
+                          caption: ups.onBattery == true ? tr("Sur batterie") : tr("Sur secteur"),
                           tint: ups.onBattery == true ? .orange : .green)
                     if let load = ups.loadPercent {
-                        Gauge(title: "Load", value: load / 100, caption: "", tint: load > 80 ? .red : .blue)
+                        Gauge(title: tr("Charge électrique"), value: load / 100, caption: "", tint: load > 80 ? .red : .blue)
                     }
                 }
                 Grid(alignment: .leading, horizontalSpacing: 24, verticalSpacing: 9) {
-                    row("Status", ups.status.map(describeStatus))
-                    row("Runtime", ups.runtimeSeconds.map { Format.minutes($0 / 60) })
-                    row("Input voltage", ups.inputVoltage.map { String(format: "%.0f V", $0) })
-                    row("Output voltage", ups.outputVoltage.map { String(format: "%.0f V", $0) })
-                    row("Battery voltage", ups.batteryVoltage.map { String(format: "%.1f V", $0) })
-                    row("Battery date", ups.batteryDate)
+                    row(tr("État"), ups.status.map(describeStatus))
+                    row(tr("Autonomie"), ups.runtimeSeconds.map { Format.minutes($0 / 60) })
+                    row(tr("Tension d'entrée"), ups.inputVoltage.map { String(format: "%.0f V", $0) })
+                    row(tr("Tension de sortie"), ups.outputVoltage.map { String(format: "%.0f V", $0) })
+                    row(tr("Tension de la batterie"), ups.batteryVoltage.map { String(format: "%.1f V", $0) })
+                    row(tr("Date de la batterie"), ups.batteryDate)
                     Divider().gridCellColumns(2)
-                    row("Manufacturer", ups.manufacturer)
-                    row("Model", ups.model)
-                    row("Serial", ups.serial)
-                    row("Source", ups.source)
+                    row(tr("Fabricant"), ups.manufacturer)
+                    row(tr("Modèle"), ups.model)
+                    row(tr("Numéro de série"), ups.serial)
+                    row(tr("Source"), ups.source)
                 }
                 .frame(maxWidth: 560, alignment: .leading)
-                DisclosureGroup("All variables") {
+                DisclosureGroup(tr("Toutes les variables")) {
                     AdvancedView(raw: ups.raw).frame(height: 280)
                 }
                 .frame(maxWidth: 560)
@@ -504,10 +504,10 @@ struct UPSDetailView: View {
     /// NUT status flags (OL OB LB CHRG…) in plain words.
     func describeStatus(_ s: String) -> String {
         let words: [String: String] = [
-            "OL": "on line", "OB": "on battery", "LB": "low battery", "HB": "high battery",
-            "RB": "replace battery", "CHRG": "charging", "DISCHRG": "discharging", "BYPASS": "bypass",
-            "CAL": "calibrating", "OFF": "off", "OVER": "overloaded", "TRIM": "trimming voltage",
-            "BOOST": "boosting voltage", "FSD": "forced shutdown",
+            "OL": tr("sur secteur"), "OB": tr("sur batterie"), "LB": tr("batterie faible"), "HB": tr("batterie haute"),
+            "RB": tr("batterie à remplacer"), "CHRG": tr("en charge"), "DISCHRG": tr("en décharge"), "BYPASS": tr("contournement"),
+            "CAL": tr("étalonnage"), "OFF": tr("éteint"), "OVER": tr("surcharge"), "TRIM": tr("baisse la tension"),
+            "BOOST": tr("remonte la tension"), "FSD": tr("arrêt forcé"),
         ]
         return s.split(separator: " ").map { words[String($0)] ?? String($0) }.joined(separator: ", ").capitalizedFirst
     }
@@ -524,9 +524,9 @@ struct PeripheralRow: View {
             VStack(alignment: .leading, spacing: 1) {
                 Text(p.name)
                 if let via {
-                    Text("via \(via)").font(.caption2).foregroundStyle(.secondary)
+                    Text(tr("par \(via)")).font(.caption2).foregroundStyle(.secondary)
                 } else if !p.connected {
-                    Text("last seen \(p.timestamp.formatted(date: .omitted, time: .shortened))")
+                    Text(tr("vu à \(p.timestamp.formatted(date: .omitted, time: .shortened))"))
                         .font(.caption2).foregroundStyle(.secondary)
                 }
             }
@@ -546,19 +546,19 @@ struct PeripheralDetailView: View {
             VStack(spacing: 22) {
                 HStack(spacing: 40) {
                     ForEach(p.parts, id: \.label) { part in
-                        Gauge(title: part.label.isEmpty ? "Battery" : part.label.capitalizedFirst,
+                        Gauge(title: PeripheralSnapshot.title(part: part.label),
                               value: part.value / 100, caption: "", tint: PeripheralDetailView.tint(part.value))
                     }
                 }
                 .padding(.top, 8)
                 Grid(alignment: .leading, horizontalSpacing: 24, verticalSpacing: 9) {
-                    row("Type", p.type.capitalizedFirst)
-                    row("Paired with", p.host)
-                    row("Status", p.connected ? "Connected" : "Not connected — last known level")
-                    row("Bluetooth address", p.id)
+                    row(tr("Type"), p.localizedType)
+                    row(tr("Associé à"), p.host)
+                    row(tr("État"), p.connected ? tr("Connecté") : tr("Non connecté, dernier niveau connu"))
+                    row(tr("Adresse Bluetooth"), p.id)
                 }
                 .frame(maxWidth: 560, alignment: .leading)
-                Text("Read \(p.timestamp.formatted(date: .omitted, time: .standard)). Accessories report a level only: no capacity, cycles or health.")
+                Text(tr("Relevé à \(p.timestamp.formatted(date: .omitted, time: .standard)). Un accessoire ne donne que son niveau : ni capacité, ni cycles, ni santé."))
                     .font(.caption).foregroundStyle(.tertiary)
             }
             .padding(24)

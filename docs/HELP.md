@@ -4,7 +4,7 @@ PapayaPower shows the health of the batteries around you: this computer, your iP
 
 ## Getting started
 
-- **macOS**: the icon is in the **menu bar** by default. Click it for the essentials; click the **expand** button (bottom right) to open the PapayaPower window. **Settings › Menu Bar** can show it in the Dock instead, or in both. One of the two always stays on. With only the Dock, click the icon to open the window.
+- **macOS**: the icon is in the **menu bar** by default. Click it for the essentials; click the **expand** button (bottom right) to open the PapayaPower window. **Settings › General** can show it in the Dock instead, or in both. One of the two always stays on. With only the Dock, click the icon to open the window.
 - **Linux**: open **PapayaPower** from your launcher. On Omarchy the bar widget (Waybar module elsewhere) shows the charge and opens the app on click.
 - Nothing to set up: readings start at once. Settings are only needed for the network, notifications and monitoring.
 
@@ -27,7 +27,7 @@ PapayaPower shows the health of the batteries around you: this computer, your iP
 ## iPhone and iPad
 
 - Connect the device by **USB** and tap **Trust** on it. Once trusted, it is also seen over **Wi-Fi** when Wi-Fi sync is on (Finder › device › "Show this iPhone when on Wi-Fi").
-- Scan interval: **Settings › General**. Refresh at once: ⌘⇧R.
+- Scan interval: **Settings › Readings**. Refresh at once: ⌘⇧R.
 - Recent iOS versions no longer answer some diagnostics: health may then be missing while charge and cycles are shown.
 - Linux needs `libimobiledevice` and `usbmuxd`.
 
@@ -42,7 +42,7 @@ PapayaPower shows the health of the batteries around you: this computer, your iP
 - Every PapayaPower announces itself on the local network (Bonjour `_papayapower._tcp`).
 - **Member** (default): shows its own readings only, and shares them with the master.
 - **Master**: finds every member, shows their batteries (Details › Network, and the Network tab), saves them in its history and publishes them to Prometheus.
-- Set the role in **Settings › General › Local network**. Use the same **network key** everywhere: a member then answers only a master that knows it.
+- Set the role in **Settings › Readings › Local network**. Use the same **network key** everywhere: a member then answers only a master that knows it.
 - The key can also be stored in `/Users/Shared/PapayaPower/network.key` (all accounts of the Mac) or `~/Library/Application Support/PapayaPower/network.key`.
 - **Linux** is always a member: the `papayapower-peer` service shares its readings (TCP 47823 must be open to the local network). The key goes in `~/.config/papayapower/network.key`.
 - **Gauge out of calibration**: if the battery reports more charge left than its full capacity, its health is marked *unreliable*. Charge to 100 %, then let the computer run down until it shuts down, once.

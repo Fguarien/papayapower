@@ -36,7 +36,7 @@ struct CompactMenuView: View {
                     Image(systemName: "arrow.up.left.and.arrow.down.right").font(.system(size: 14, weight: .semibold))
                 }
                 .buttonStyle(.borderless)
-                .help("Open the PapayaPower window")
+                .help(tr("Ouvrir la fenêtre PapayaPower"))
             }
             .padding(.horizontal, 20)
             .padding(.vertical, 10)
@@ -51,20 +51,20 @@ struct CompactBattery: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            ThinBar(title: "Battery Charge", value: b.chargePercent, color: Fmt.chargeTint(b.chargePercent))
-            ThinBar(title: "Battery Health", value: b.health.map { $0 * 100 }, color: ThinBar.healthColor(b.health))
+            ThinBar(title: tr("Charge de la batterie"), value: b.chargePercent, color: Fmt.chargeTint(b.chargePercent))
+            ThinBar(title: tr("Santé de la batterie"), value: b.health.map { $0 * 100 }, color: ThinBar.healthColor(b.health))
             VStack(spacing: 8) {
                 if b.fullyCharged == true {
-                    line("Status", "Fully charged")
+                    line(tr("État"), tr("Chargée"))
                 } else if b.isCharging == true {
-                    line("Time until full", b.timeToFull.map(ThinBar.duration) ?? "Calculating…")
+                    line(tr("Pleine charge dans"), b.timeToFull.map(ThinBar.duration) ?? tr("Calcul…"))
                 } else if b.externalConnected == false {
-                    line("Time remaining", b.timeToEmpty.map(ThinBar.duration) ?? "Calculating…")
+                    line(tr("Temps restant"), b.timeToEmpty.map(ThinBar.duration) ?? tr("Calcul…"))
                 } else {
-                    line("Status", "On power adapter")
+                    line(tr("État"), tr("Sur secteur"))
                 }
-                line("Cycles", b.cycleCount.map(String.init) ?? "—")
-                line("Temperature", b.temperature.map { String(format: "%.1f °C", $0) } ?? "—")
+                line(tr("Cycles"), b.cycleCount.map(String.init) ?? "—")
+                line(tr("Température"), b.temperature.map { String(format: "%.1f °C", $0) } ?? "—")
             }
         }
     }
@@ -93,15 +93,15 @@ struct CompactFleet: View {
     var items: [Item] {
         var out: [Item] = []
         for u in model.ups {
-            out.append(Item(id: u.id, name: "UPS · \(u.name)", value: u.chargePercent,
+            out.append(Item(id: u.id, name: tr("Onduleur · \(u.name)"), value: u.chargePercent,
                             color: u.onBattery == true ? .orange : .green,
-                            detail: u.onBattery == true ? "on battery" : "on mains"))
+                            detail: u.onBattery == true ? tr("sur batterie") : tr("sur secteur")))
         }
         let peerBatteries = model.isMaster ? model.peers.compactMap(\.readings).flatMap(\.batteries) : []
         for b in model.ios + peerBatteries {
             out.append(Item(id: b.deviceID, name: b.deviceName, value: b.chargePercent,
                             color: Fmt.chargeTint(b.chargePercent),
-                            detail: b.health.map { String(format: "health %.0f %%", $0 * 100) } ?? ""))
+                            detail: b.health.map { tr("santé \(String(format: "%.0f", $0 * 100)) %") } ?? ""))
         }
         return out
     }
@@ -110,8 +110,8 @@ struct CompactFleet: View {
         if items.isEmpty {
             VStack(spacing: 6) {
                 Image(systemName: "powerplug").font(.system(size: 24)).foregroundStyle(.secondary)
-                Text("This Mac has no battery").font(.system(size: 14, weight: .semibold))
-                Text(model.isMaster ? "No other computer found yet." : "Connect an iPhone or a UPS.")
+                Text(tr("Ce Mac n'a pas de batterie")).font(.system(size: 14, weight: .semibold))
+                Text(model.isMaster ? tr("Aucun autre ordinateur trouvé.") : tr("Branchez un iPhone ou un onduleur."))
                     .font(.caption).foregroundStyle(.secondary)
             }
             .frame(maxWidth: .infinity)
@@ -150,12 +150,12 @@ struct CompactPeripherals: View {
                         Image(systemName: item.p.symbol).frame(width: 18).foregroundStyle(.secondary)
                         Text(item.p.name).font(.system(size: 13)).lineLimit(1)
                         Spacer()
-                        Text(item.p.summary)
+                        Text(item.p.localizedSummary)
                             .font(.system(size: 13, weight: .semibold)).monospacedDigit()
                             .foregroundStyle(item.p.lowest.map { $0 < 15 ? Color.red : $0 < 30 ? .orange : .primary } ?? .primary)
                     }
                     .opacity(item.p.connected ? 1 : 0.55)
-                    .help(item.peer.map { "Paired with \($0)" } ?? (item.p.connected ? "Connected" : "Not connected — last known level"))
+                    .help(item.peer.map { tr("Associé à \($0)") } ?? (item.p.connected ? tr("Connecté") : tr("Non connecté, dernier niveau connu")))
                 }
             }
         }
@@ -209,14 +209,14 @@ struct SettingsButton: View {
         if #available(macOS 14.0, *) {
             SettingsLink { Image(systemName: "gearshape.fill").font(.system(size: 14)) }
                 .buttonStyle(.borderless)
-                .help("Settings")
+                .help(tr("Réglages"))
         } else {
             Button {
                 NSApp.activate(ignoringOtherApps: true)
                 NSApp.sendAction(Selector(("showSettingsWindow:")), to: nil, from: nil)
             } label: { Image(systemName: "gearshape.fill").font(.system(size: 14)) }
                 .buttonStyle(.borderless)
-                .help("Settings")
+                .help(tr("Réglages"))
         }
     }
 }

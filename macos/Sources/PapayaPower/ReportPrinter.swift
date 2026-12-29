@@ -26,7 +26,7 @@ enum ReportPrinter {
     static func export(_ s: BatterySnapshot) {
         let panel = NSSavePanel()
         panel.allowedContentTypes = [.html]
-        panel.nameFieldStringValue = "\(s.deviceName) battery report.html"
+        panel.nameFieldStringValue = tr("Batterie de \(s.deviceName)") + ".html"
         if panel.runModal() == .OK, let url = panel.url {
             try? html(for: s).write(to: url, atomically: true, encoding: .utf8)
         }
@@ -36,7 +36,7 @@ enum ReportPrinter {
         let panel = NSOpenPanel()
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
-        panel.prompt = "Save Here"
+        panel.prompt = tr("Enregistrer ici")
         guard panel.runModal() == .OK, let dir = panel.url else { return }
         try? Report.defaultTemplate(kind: .mac).write(to: dir.appendingPathComponent("template_mac.html"), atomically: true, encoding: .utf8)
         try? Report.defaultTemplate(kind: .ios).write(to: dir.appendingPathComponent("template_ios.html"), atomically: true, encoding: .utf8)
