@@ -114,3 +114,16 @@ final class SocleTests: XCTestCase {
         try Self.render(OverviewView(s: battery), "overview", width: 700, height: 620)
     }
 }
+
+/// PapayaPower only, not part of the shared file above.
+final class PushgatewayTests: XCTestCase {
+    /// The push carries a password: https everywhere, at home too. Only this very machine may use http.
+    func testAddressMustBeEncrypted() throws {
+        for ok in ["https://push.example.com", "HTTPS://10.0.0.5:9091", "http://localhost:9091", "http://127.0.0.1:9091"] {
+            XCTAssertTrue(Pushgateway.isSafe(try XCTUnwrap(URL(string: ok))), ok)
+        }
+        for bad in ["http://pushgateway:9091", "http://10.0.0.5:9091", "http://100.64.0.5", "http://localhost.example.com", "ftp://localhost"] {
+            XCTAssertFalse(Pushgateway.isSafe(try XCTUnwrap(URL(string: bad))), bad)
+        }
+    }
+}
