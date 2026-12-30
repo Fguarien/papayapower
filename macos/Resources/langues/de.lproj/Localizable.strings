@@ -347,3 +347,4 @@
 "Rien trouvé pour « %@ »." = "Nichts gefunden für „%@“.";
 "Chercher dans l'aide" = "Hilfe durchsuchen";
 "À autoriser dans Réglages Système, Général, Ouverture." = "Erlauben Sie dies in den Systemeinstellungen unter Allgemein, Anmeldeobjekte.";
+"Adresse refusée : il faut https, à la maison aussi." = "Adresse abgelehnt: https ist nötig, auch zu Hause.";

@@ -189,7 +189,10 @@ struct ExportSettings: View {
         Form {
             Toggle(tr("Publier vers un Pushgateway Prometheus"), isOn: $enabled)
             Group {
-                TextField("URL", text: $url, prompt: Text("http://pushgateway:9091"))
+                TextField("URL", text: $url, prompt: Text("https://pushgateway.example.com"))
+                if let typed = URL(string: url), typed.scheme != nil, !Pushgateway.isSafe(typed) {
+                    Text(tr("Adresse refusée : il faut https, à la maison aussi.")).font(.caption).foregroundStyle(.red)
+                }
                 TextField(tr("Utilisateur"), text: $user)
                 SecureField(tr("Mot de passe"), text: $password)
                     .onSubmit { Keychain.set("pushgateway", password) }
