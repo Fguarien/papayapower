@@ -97,7 +97,11 @@ On macOS, **Help › PapayaPower Help** (⌘?) opens a searchable help in the la
 Versioning follows [Semantic Versioning](https://semver.org): `MAJOR.MINOR.PATCH`.
 Each release is a `vX.Y.Z` tag. A macOS release bumps `macos/VERSION` and publishes a DMG.
 `linux/papayapower/__init__.py` changes only when the Linux app does (it stayed at 1.1.0
-through the macOS-only 1.1.1, 1.2.0, 1.3.0, 1.4.0 and 1.4.1).
+through the macOS-only 1.1.1, 1.2.0, 1.3.0, 1.4.0, 1.4.1 and 1.4.2).
+
+### 1.4.2 — 2026-12-30
+
+- macOS: the Pushgateway address must be https, on the home network too. An http address is refused under the field and nothing is sent.
 
 ### 1.4.1 — 2026-12-29
 

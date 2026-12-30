@@ -393,6 +393,11 @@ final class AppModel: ObservableObject {
     func push() {
         guard defaults.bool(forKey: Pref.pushEnabled),
               let url = URL(string: defaults.string(forKey: Pref.pushURL) ?? ""), url.scheme != nil else { return }
+        guard Pushgateway.isSafe(url) else {
+            lastPush = (Date(), tr("Adresse refusée : il faut https, à la maison aussi."))
+            Journal.add("push: refused, the address is not https")
+            return
+        }
         let user = defaults.string(forKey: Pref.pushUser)
         let gw = Pushgateway(baseURL: url, user: user, password: Self.pushPassword(),
                              instance: MachineInfo.current.hostName)

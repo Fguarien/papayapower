@@ -9,6 +9,13 @@ public struct Pushgateway: Sendable {
     public var job: String
     public var instance: String
 
+    /// https everywhere, on the home network too: the push carries a password. Only this very machine may use http.
+    /// Written here because the system still lets http:// through to a local address.
+    public static func isSafe(_ url: URL) -> Bool {
+        let scheme = url.scheme?.lowercased()
+        return scheme == "https" || scheme == "http" && ["localhost", "127.0.0.1", "::1", "[::1]"].contains(url.host?.lowercased() ?? "")
+    }
+
     public init(baseURL: URL, user: String?, password: String?, job: String = "papayapower", instance: String) {
         self.baseURL = baseURL
         self.user = user
