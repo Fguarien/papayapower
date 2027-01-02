@@ -111,7 +111,8 @@ final class SocleTests: XCTestCase {
         battery.externalConnected = true; battery.timeToFull = 65; battery.adapterWatts = 61
         battery.batteryManufactureDate = Date(timeIntervalSinceNow: -86_400 * 800)
         try Self.render(BatteryBars(b: battery), "bars", width: 340, height: 130)
-        try Self.render(OverviewView(s: battery), "overview", width: 700, height: 620)
+        try Self.render(CompactBattery(b: battery, charge: ChargeStatus(state: .draining, averageWatts: -38, interruptions: 7, adapterWatts: 85)), "compact", width: 240, height: 480)
+        try Self.render(OverviewView(s: battery, charge: ChargeStatus(state: .draining, averageWatts: -38, interruptions: 7, adapterWatts: 85)), "overview", width: 700, height: 760)
     }
 }
 

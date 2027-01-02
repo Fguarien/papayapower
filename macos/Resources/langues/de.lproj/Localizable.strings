@@ -161,8 +161,6 @@
 "Capacité à pleine charge" = "Kapazität bei voller Ladung";
 "Capacité d'origine" = "Ursprüngliche Kapazität";
 "Température de la batterie" = "Batterietemperatur";
-"Charge à" = "Lädt mit";
-"Décharge à" = "Entlädt mit";
 "Mode économie d'énergie" = "Stromsparmodus";
 "Activé" = "Ein";
 "Désactivé" = "Aus";
@@ -348,3 +346,17 @@
 "Chercher dans l'aide" = "Hilfe durchsuchen";
 "À autoriser dans Réglages Système, Général, Ouverture." = "Erlauben Sie dies in den Systemeinstellungen unter Allgemein, Anmeldeobjekte.";
 "Adresse refusée : il faut https, à la maison aussi." = "Adresse abgelehnt: https ist nötig, auch zu Hause.";
+"Moyenne sur 5 minutes" = "Mittelwert über 5 Minuten";
+"Le Mac consomme plus que ce que le chargeur lui apporte." = "Der Mac verbraucht mehr, als das Netzteil liefert.";
+"Chargeur annoncé : %lld W" = "Angegebene Netzteilleistung: %lld W";
+"Coupures de charge depuis une heure : %lld" = "Ladeunterbrechungen in der letzten Stunde: %lld";
+"%lld W entrent dans la batterie" = "%lld W fließen in die Batterie";
+"%lld W sortent de la batterie" = "%lld W fließen aus der Batterie";
+"Branché, mesure en cours…" = "Angeschlossen, Messung läuft…";
+"Branché, mais la batterie se vide" = "Angeschlossen, aber die Batterie entlädt sich";
+"Branché, charge en pause" = "Angeschlossen, Laden pausiert";
+"Branché, batterie pleine" = "Angeschlossen, Batterie voll";
+"Dernier relevé" = "Letzte Messung";
+"Aucun courant" = "Kein Strom";
+"Le chargeur charge-t-il vraiment ?" = "Lädt das Netzteil wirklich?";
+"Le bandeau du haut répond, sur la moyenne des cinq dernières minutes. « Branché, mais la batterie se vide » : le chargeur est reconnu, mais le Mac consomme plus qu'il n'apporte, ou la charge se coupe sans cesse. Essayez un autre câble, un autre chargeur, ou fermez ce qui fait travailler le Mac. Une batterie usée peut aussi en être la cause." = "Das Banner oben gibt die Antwort, gemittelt über die letzten fünf Minuten. „Angeschlossen, aber die Batterie entlädt sich“: Das Netzteil wird erkannt, aber der Mac verbraucht mehr, als es liefert, oder das Laden setzt ständig aus. Versuchen Sie ein anderes Kabel, ein anderes Netzteil, oder schließen Sie, was den Mac auslastet. Auch eine verschlissene Batterie kann die Ursache sein.";

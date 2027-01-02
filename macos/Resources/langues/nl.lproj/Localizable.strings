@@ -161,8 +161,6 @@
 "Capacité à pleine charge" = "Capaciteit bij volle lading";
 "Capacité d'origine" = "Oorspronkelijke capaciteit";
 "Température de la batterie" = "Batterijtemperatuur";
-"Charge à" = "Laadt met";
-"Décharge à" = "Ontlaadt met";
 "Mode économie d'énergie" = "Energiebesparingsmodus";
 "Activé" = "Aan";
 "Désactivé" = "Uit";
@@ -348,3 +346,17 @@
 "Chercher dans l'aide" = "Zoek in help";
 "À autoriser dans Réglages Système, Général, Ouverture." = "Sta dit toe in Systeeminstellingen, Algemeen, Inloggen.";
 "Adresse refusée : il faut https, à la maison aussi." = "Adres geweigerd: https is vereist, ook thuis.";
+"Moyenne sur 5 minutes" = "Gemiddelde over 5 minuten";
+"Le Mac consomme plus que ce que le chargeur lui apporte." = "De Mac verbruikt meer dan de lader levert.";
+"Chargeur annoncé : %lld W" = "Opgegeven vermogen van de lader: %lld W";
+"Coupures de charge depuis une heure : %lld" = "Laadonderbrekingen in het afgelopen uur: %lld";
+"%lld W entrent dans la batterie" = "%lld W gaat de batterij in";
+"%lld W sortent de la batterie" = "%lld W gaat de batterij uit";
+"Branché, mesure en cours…" = "Aangesloten, meting bezig…";
+"Branché, mais la batterie se vide" = "Aangesloten, maar de batterij loopt leeg";
+"Branché, charge en pause" = "Aangesloten, laden gepauzeerd";
+"Branché, batterie pleine" = "Aangesloten, batterij vol";
+"Dernier relevé" = "Laatste meting";
+"Aucun courant" = "Geen stroom";
+"Le chargeur charge-t-il vraiment ?" = "Laadt de lader echt op?";
+"Le bandeau du haut répond, sur la moyenne des cinq dernières minutes. « Branché, mais la batterie se vide » : le chargeur est reconnu, mais le Mac consomme plus qu'il n'apporte, ou la charge se coupe sans cesse. Essayez un autre câble, un autre chargeur, ou fermez ce qui fait travailler le Mac. Une batterie usée peut aussi en être la cause." = "De balk bovenaan geeft het antwoord, als gemiddelde over de laatste vijf minuten. ‘Aangesloten, maar de batterij loopt leeg’: de lader wordt herkend, maar de Mac verbruikt meer dan hij levert, of het laden valt steeds weg. Probeer een andere kabel, een andere lader, of sluit wat de Mac belast. Een versleten batterij kan ook de oorzaak zijn.";

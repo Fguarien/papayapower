@@ -97,7 +97,16 @@ On macOS, **Help › PapayaPower Help** (⌘?) opens a searchable help in the la
 Versioning follows [Semantic Versioning](https://semver.org): `MAJOR.MINOR.PATCH`.
 Each release is a `vX.Y.Z` tag. A macOS release bumps `macos/VERSION` and publishes a DMG.
 `linux/papayapower/__init__.py` changes only when the Linux app does (it stayed at 1.1.0
-through the macOS-only 1.1.1, 1.2.0, 1.3.0, 1.4.0, 1.4.1 and 1.4.2).
+through the macOS-only 1.1.1, 1.2.0, 1.3.0, 1.4.0, 1.4.1, 1.4.2 and 1.5.0).
+
+### 1.5.0 — 2027-01-02
+
+- macOS: says in words whether the charger really charges the Mac: charging, plugged in but the battery
+  is draining, charging paused, battery full, on battery. The state is averaged over five minutes, so it
+  no longer flips at each reading, and charging interruptions over the past hour are counted.
+- macOS: battery power is in watts with its direction (into or out of the battery), no longer in mW. The
+  charger's rating is shown apart. The menu bar icon shows an exclamation mark when the battery drains
+  although the charger is plugged in.
 
 ### 1.4.2 — 2026-12-30
 

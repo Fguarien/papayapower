@@ -12,7 +12,7 @@ struct CompactMenuView: View {
         VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 14) {
                 if let b = model.mac {
-                    CompactBattery(b: b)
+                    CompactBattery(b: b, charge: model.charge)
                 } else {
                     CompactFleet()
                 }
@@ -48,13 +48,19 @@ struct CompactMenuView: View {
 /// One battery, coconutBattery style: two bars and three lines.
 struct CompactBattery: View {
     var b: BatterySnapshot
+    var charge: ChargeStatus? = nil
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
+            if let charge { ChargeBanner(status: charge) }
             ThinBar(title: tr("Charge de la batterie"), value: b.chargePercent, color: Fmt.chargeTint(b.chargePercent))
             ThinBar(title: tr("Santé de la batterie"), value: b.health.map { $0 * 100 }, color: ThinBar.healthColor(b.health))
             VStack(spacing: 8) {
-                if b.fullyCharged == true {
+                if let charge {
+                    if let t = charge.remaining(b) {
+                        line(t.toFull ? tr("Pleine charge dans") : tr("Temps restant"), t.minutes.map(ThinBar.duration) ?? tr("Calcul…"))
+                    }
+                } else if b.fullyCharged == true {
                     line(tr("État"), tr("Chargée"))
                 } else if b.isCharging == true {
                     line(tr("Pleine charge dans"), b.timeToFull.map(ThinBar.duration) ?? tr("Calcul…"))

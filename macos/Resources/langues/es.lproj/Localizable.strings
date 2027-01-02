@@ -161,8 +161,6 @@
 "Capacité à pleine charge" = "Capacidad a plena carga";
 "Capacité d'origine" = "Capacidad original";
 "Température de la batterie" = "Temperatura de la batería";
-"Charge à" = "Carga a";
-"Décharge à" = "Descarga a";
 "Mode économie d'énergie" = "Modo de bajo consumo";
 "Activé" = "Activado";
 "Désactivé" = "Desactivado";
@@ -348,3 +346,17 @@
 "Chercher dans l'aide" = "Buscar en la ayuda";
 "À autoriser dans Réglages Système, Général, Ouverture." = "Autorícelo en Ajustes del Sistema, General, Ítems de inicio.";
 "Adresse refusée : il faut https, à la maison aussi." = "Dirección rechazada: se necesita https, también en casa.";
+"Moyenne sur 5 minutes" = "Media de 5 minutos";
+"Le Mac consomme plus que ce que le chargeur lui apporte." = "El Mac consume más de lo que aporta el cargador.";
+"Chargeur annoncé : %lld W" = "Potencia anunciada del cargador: %lld W";
+"Coupures de charge depuis une heure : %lld" = "Cortes de carga en la última hora: %lld";
+"%lld W entrent dans la batterie" = "%lld W entran en la batería";
+"%lld W sortent de la batterie" = "%lld W salen de la batería";
+"Branché, mesure en cours…" = "Conectado, midiendo…";
+"Branché, mais la batterie se vide" = "Conectado, pero la batería se vacía";
+"Branché, charge en pause" = "Conectado, carga en pausa";
+"Branché, batterie pleine" = "Conectado, batería llena";
+"Dernier relevé" = "Última lectura";
+"Aucun courant" = "Sin corriente";
+"Le chargeur charge-t-il vraiment ?" = "¿El cargador carga de verdad?";
+"Le bandeau du haut répond, sur la moyenne des cinq dernières minutes. « Branché, mais la batterie se vide » : le chargeur est reconnu, mais le Mac consomme plus qu'il n'apporte, ou la charge se coupe sans cesse. Essayez un autre câble, un autre chargeur, ou fermez ce qui fait travailler le Mac. Une batterie usée peut aussi en être la cause." = "La franja superior responde, con la media de los últimos cinco minutos. «Conectado, pero la batería se vacía»: el cargador se reconoce, pero el Mac consume más de lo que aporta, o la carga se corta una y otra vez. Pruebe otro cable, otro cargador, o cierre lo que hace trabajar al Mac. Una batería gastada también puede ser la causa.";
