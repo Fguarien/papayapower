@@ -10,9 +10,9 @@ struct ChargeBanner: View {
             Image(systemName: symbol).font(.system(size: 24, weight: .semibold)).foregroundStyle(tint).frame(width: 32)
             VStack(alignment: .leading, spacing: 3) {
                 Text(title).font(.system(size: 16, weight: .bold))
-                if let flow = Self.flow(status.averageWatts), status.state != .measuring {
+                if let flow = Self.flow(status.averageWatts) {
                     Text(flow)
-                    Text(tr("Moyenne sur 5 minutes")).foregroundStyle(.secondary)
+                    Text(tr("Moyenne des dernières minutes")).foregroundStyle(.secondary)
                 }
                 if status.state == .draining {
                     Text(tr("Le Mac consomme plus que ce que le chargeur lui apporte."))

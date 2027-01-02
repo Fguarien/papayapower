@@ -56,6 +56,10 @@ public struct ChargeTracker: Sendable {
     private var samples: [Sample] = []
     private var cuts: [Date] = []
     private var since: Date?
+    /// First power read after plugging, unplugging or waking. Until it changes, the gauge may not have refreshed.
+    private var stale: Double?
+    /// Charging stopped, not yet known whether the battery drains or the charge was paused on purpose.
+    private var stopped = false
     private var last: Last?
     private var state: ChargeStatus.State?
 
@@ -68,18 +72,37 @@ public struct ChargeTracker: Sendable {
             samples = []
             since = now
             state = nil
-        } else if plugged, last?.charging == true, !charging, b.fullyCharged != true, (b.chargePercent ?? 0) < 95 {
+            stale = b.batteryWatts
+            stopped = false
+        } else if charging {
+            stopped = false
+        } else if plugged, last?.charging == true, b.fullyCharged != true, (b.chargePercent ?? 0) < 95 {
+            stopped = true
+        }
+        // A charge limit also stops charging, but then nothing leaves the battery: not an interruption.
+        if stopped, let w = b.batteryWatts, w < -Self.idle {
             cuts.append(now)
+            stopped = false
         }
         last = Last(time: now, plugged: plugged, charging: charging)
         cuts.removeAll { now.timeIntervalSince($0) > Self.hour || $0 > now }
         samples.removeAll { now.timeIntervalSince($0.time) > Self.window }
-        if let w = b.batteryWatts { samples.append(Sample(time: now, watts: w)) }
+        let elapsed = now.timeIntervalSince(since ?? now)
+        if let w = b.batteryWatts {
+            if let first = stale, w != first {
+                // The gauge has just refreshed: what it said before belongs to the previous situation.
+                if elapsed <= Self.settling { samples = [] }
+                stale = nil
+            }
+            samples.append(Sample(time: now, watts: w))
+        }
 
         let mean = samples.isEmpty ? nil : samples.map(\.watts).reduce(0, +) / Double(samples.count)
-        let next = judge(b, plugged: plugged, charging: charging, mean: mean, elapsed: now.timeIntervalSince(since ?? now))
+        let next = judge(b, plugged: plugged, charging: charging, mean: mean, elapsed: elapsed)
         state = next
-        return ChargeStatus(state: next, averageWatts: mean, interruptions: cuts.count, adapterWatts: plugged ? b.adapterWatts : nil)
+        // Not refreshed yet: a power that contradicts the state is not shown.
+        let shown = next == .measuring || (next == .onBattery && (mean ?? 0) > 0) ? nil : mean
+        return ChargeStatus(state: next, averageWatts: shown, interruptions: cuts.count, adapterWatts: plugged ? b.adapterWatts : nil)
     }
 
     private func judge(_ b: BatterySnapshot, plugged: Bool, charging: Bool, mean: Double?, elapsed: TimeInterval) -> ChargeStatus.State {

@@ -346,7 +346,7 @@
 "Chercher dans l'aide" = "Hilfe durchsuchen";
 "À autoriser dans Réglages Système, Général, Ouverture." = "Erlauben Sie dies in den Systemeinstellungen unter Allgemein, Anmeldeobjekte.";
 "Adresse refusée : il faut https, à la maison aussi." = "Adresse abgelehnt: https ist nötig, auch zu Hause.";
-"Moyenne sur 5 minutes" = "Mittelwert über 5 Minuten";
+"Moyenne des dernières minutes" = "Mittelwert der letzten Minuten";
 "Le Mac consomme plus que ce que le chargeur lui apporte." = "Der Mac verbraucht mehr, als das Netzteil liefert.";
 "Chargeur annoncé : %lld W" = "Angegebene Netzteilleistung: %lld W";
 "Coupures de charge depuis une heure : %lld" = "Ladeunterbrechungen in der letzten Stunde: %lld";

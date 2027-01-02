@@ -45,6 +45,53 @@ final class ChargeTests: XCTestCase {
         XCTAssertNil(out.adapterWatts)
     }
 
+    /// Plugging in must never raise the alert, however hard the Mac worked on battery just before.
+    func testStaleGaugeAfterPluggingIsNotAnAlert() {
+        for before in [-3.3, -1.75] {
+            var t = ChargeTracker()
+            for s in stride(from: 0.0, to: 300, by: 10) { _ = t.add(reading(s, amps: before, charging: false, plugged: false)) }
+            var seen: [ChargeStatus.State] = []
+            for s in stride(from: 300.0, to: 900, by: 10) {
+                let fresh = s >= 360
+                let status = t.add(reading(s, amps: fresh ? 1.2 : before, charging: fresh))
+                if seen.last != status.state { seen.append(status.state) }
+                if status.state == .measuring { XCTAssertNil(status.averageWatts) }
+            }
+            XCTAssertEqual(seen, [.measuring, .charging])
+        }
+    }
+
+    /// Waking up plugged in starts from scratch the same way.
+    func testWakingPluggedInIsNotAnAlert() {
+        var t = ChargeTracker()
+        _ = t.add(reading(0, amps: -3, charging: false, plugged: false))
+        for s in stride(from: 5000.0, to: 5400, by: 10) {
+            XCTAssertNotEqual(t.add(reading(s, amps: s < 5060 ? -3 : 1.2, charging: s >= 5060)).state, .draining)
+        }
+    }
+
+    /// A true drain, with a gauge that does not move, is said once the settling time is over.
+    func testSteadyDrainIsSaid() {
+        var t = ChargeTracker(), last = ChargeStatus(state: .full)
+        for s in stride(from: 0.0, through: 90, by: 10) { last = t.add(reading(s, amps: -3, charging: false)) }
+        XCTAssertEqual(last.state, .draining)
+    }
+
+    func testChargeLimitIsNotAnInterruption() {
+        var t = ChargeTracker(), last = ChargeStatus(state: .full)
+        for s in stride(from: 0.0, to: 300, by: 10) { _ = t.add(reading(s, amps: 2, charging: true, percent: 79)) }
+        for s in stride(from: 300.0, to: 900, by: 10) { last = t.add(reading(s, amps: 0, charging: false, percent: 80)) }
+        XCTAssertEqual(last.state, .holding)
+        XCTAssertEqual(last.interruptions, 0)
+    }
+
+    func testUnpluggingHidesTheOldCurrent() {
+        var t = ChargeTracker()
+        for s in stride(from: 0.0, to: 300, by: 10) { _ = t.add(reading(s, amps: 3, charging: true)) }
+        XCTAssertNil(t.add(reading(300, amps: 3, charging: false, plugged: false)).averageWatts)
+        XCTAssertLessThan(t.add(reading(360, amps: -1, charging: false, plugged: false)).averageWatts ?? 0, -10)
+    }
+
     func testFullAndPaused() {
         var full = ChargeTracker(), paused = ChargeTracker()
         XCTAssertEqual(full.add(reading(0, amps: 0, charging: false, full: true, percent: 100)).state, .full)

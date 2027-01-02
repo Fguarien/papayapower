@@ -346,7 +346,7 @@
 "Chercher dans l'aide" = "Zoek in help";
 "À autoriser dans Réglages Système, Général, Ouverture." = "Sta dit toe in Systeeminstellingen, Algemeen, Inloggen.";
 "Adresse refusée : il faut https, à la maison aussi." = "Adres geweigerd: https is vereist, ook thuis.";
-"Moyenne sur 5 minutes" = "Gemiddelde over 5 minuten";
+"Moyenne des dernières minutes" = "Gemiddelde van de laatste minuten";
 "Le Mac consomme plus que ce que le chargeur lui apporte." = "De Mac verbruikt meer dan de lader levert.";
 "Chargeur annoncé : %lld W" = "Opgegeven vermogen van de lader: %lld W";
 "Coupures de charge depuis une heure : %lld" = "Laadonderbrekingen in het afgelopen uur: %lld";

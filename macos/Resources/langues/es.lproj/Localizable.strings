@@ -346,7 +346,7 @@
 "Chercher dans l'aide" = "Buscar en la ayuda";
 "À autoriser dans Réglages Système, Général, Ouverture." = "Autorícelo en Ajustes del Sistema, General, Ítems de inicio.";
 "Adresse refusée : il faut https, à la maison aussi." = "Dirección rechazada: se necesita https, también en casa.";
-"Moyenne sur 5 minutes" = "Media de 5 minutos";
+"Moyenne des dernières minutes" = "Media de los últimos minutos";
 "Le Mac consomme plus que ce que le chargeur lui apporte." = "El Mac consume más de lo que aporta el cargador.";
 "Chargeur annoncé : %lld W" = "Potencia anunciada del cargador: %lld W";
 "Coupures de charge depuis une heure : %lld" = "Cortes de carga en la última hora: %lld";

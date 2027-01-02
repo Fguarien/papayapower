@@ -346,7 +346,7 @@
 "Chercher dans l'aide" = "Search Help";
 "À autoriser dans Réglages Système, Général, Ouverture." = "Allow it in System Settings, General, Login Items.";
 "Adresse refusée : il faut https, à la maison aussi." = "Address refused: https is required, at home too.";
-"Moyenne sur 5 minutes" = "5-minute average";
+"Moyenne des dernières minutes" = "Average of the last few minutes";
 "Le Mac consomme plus que ce que le chargeur lui apporte." = "The Mac uses more than the charger supplies.";
 "Chargeur annoncé : %lld W" = "Charger rating: %lld W";
 "Coupures de charge depuis une heure : %lld" = "Charging interruptions in the past hour: %lld";
