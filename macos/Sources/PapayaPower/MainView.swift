@@ -205,7 +205,7 @@ struct BatteryDetailView: View {
             .padding(.vertical, 10)
 
             switch tab {
-            case 0: OverviewView(s: snapshot)
+            case 0: OverviewView(s: snapshot, charge: snapshot.kind == .mac && snapshot.deviceID == model.mac?.deviceID ? model.charge : nil)
             case 1: LifetimeView(s: snapshot)
             default: AdvancedView(raw: snapshot.raw)
             }
@@ -227,10 +227,12 @@ struct BatteryDetailView: View {
 
 struct OverviewView: View {
     var s: BatterySnapshot
+    var charge: ChargeStatus? = nil
 
     var body: some View {
         ScrollView {
             VStack(spacing: 22) {
+                if let charge { ChargeBanner(status: charge).frame(maxWidth: 420) }
                 HStack(spacing: 40) {
                     Gauge(title: tr("Charge actuelle"), value: s.chargePercent.map { $0 / 100 },
                           caption: chargeCaption, tint: chargeTint)
@@ -242,14 +244,19 @@ struct OverviewView: View {
                 Grid(alignment: .leading, horizontalSpacing: 24, verticalSpacing: 9) {
                     row(tr("Cycles de charge"), s.cycleCount.map { c in s.designCycleCount.map { tr("\(c) sur \($0)") } ?? "\(c)" })
                     row(tr("Température"), s.temperature.map(Format.temperature))
-                    row(tr("Puissance de la batterie"), s.batteryWatts.map { w in
+                    row(charge == nil ? tr("Puissance de la batterie") : tr("Dernier relevé"), charge != nil ? s.batteryWatts.map { ChargeBanner.flow($0) ?? tr("Aucun courant") } : s.batteryWatts.map { w in
                         Format.watts(w) + (w > 0.05 ? " (\(tr("en charge")))" : w < -0.05 ? " (\(tr("en décharge")))" : "")
                     })
                     row(tr("Tension"), s.voltage.map { String(format: "%.2f V", Double($0) / 1000) })
                     row(tr("Adaptateur secteur"), s.adapterWatts.map { "\($0) W" + (s.adapterName.map { " · \($0)" } ?? "") })
-                    row(s.isCharging == true ? tr("Pleine charge dans") : tr("Temps restant"),
-                        (s.isCharging == true ? s.timeToFull : s.timeToEmpty).map(Format.minutes))
-                    row(tr("État"), status)
+                    if let charge {
+                        // The banner already gives the state; the instant one could contradict it.
+                        if let t = charge.remaining(s) { row(t.toFull ? tr("Pleine charge dans") : tr("Temps restant"), t.minutes.map(Format.minutes)) }
+                    } else {
+                        row(s.isCharging == true ? tr("Pleine charge dans") : tr("Temps restant"),
+                            (s.isCharging == true ? s.timeToFull : s.timeToEmpty).map(Format.minutes))
+                        row(tr("État"), status)
+                    }
                     Divider().gridCellColumns(2)
                     row(tr("Fabricant de la batterie"), s.batteryManufacturer)
                     row(tr("Modèle de la batterie"), s.batteryModel)

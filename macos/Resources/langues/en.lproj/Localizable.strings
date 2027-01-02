@@ -161,8 +161,6 @@
 "Capacité à pleine charge" = "Full Charge Capacity";
 "Capacité d'origine" = "Design Capacity";
 "Température de la batterie" = "Battery temperature";
-"Charge à" = "Charging with";
-"Décharge à" = "Discharging with";
 "Mode économie d'énergie" = "Low Power Mode";
 "Activé" = "Enabled";
 "Désactivé" = "Disabled";
@@ -348,3 +346,17 @@
 "Chercher dans l'aide" = "Search Help";
 "À autoriser dans Réglages Système, Général, Ouverture." = "Allow it in System Settings, General, Login Items.";
 "Adresse refusée : il faut https, à la maison aussi." = "Address refused: https is required, at home too.";
+"Moyenne des dernières minutes" = "Average of the last few minutes";
+"Le Mac consomme plus que ce que le chargeur lui apporte." = "The Mac uses more than the charger supplies.";
+"Chargeur annoncé : %lld W" = "Charger rating: %lld W";
+"Coupures de charge depuis une heure : %lld" = "Charging interruptions in the past hour: %lld";
+"%lld W entrent dans la batterie" = "%lld W going into the battery";
+"%lld W sortent de la batterie" = "%lld W coming out of the battery";
+"Branché, mesure en cours…" = "Plugged in, measuring…";
+"Branché, mais la batterie se vide" = "Plugged in, but the battery is draining";
+"Branché, charge en pause" = "Plugged in, charging paused";
+"Branché, batterie pleine" = "Plugged in, battery full";
+"Dernier relevé" = "Latest reading";
+"Aucun courant" = "No current";
+"Le chargeur charge-t-il vraiment ?" = "Is the charger really charging?";
+"Le bandeau du haut répond, sur la moyenne des cinq dernières minutes. « Branché, mais la batterie se vide » : le chargeur est reconnu, mais le Mac consomme plus qu'il n'apporte, ou la charge se coupe sans cesse. Essayez un autre câble, un autre chargeur, ou fermez ce qui fait travailler le Mac. Une batterie usée peut aussi en être la cause." = "The banner at the top answers, averaged over the last five minutes. “Plugged in, but the battery is draining”: the charger is recognised, but the Mac uses more than it supplies, or charging keeps cutting out. Try another cable, another charger, or close whatever keeps the Mac busy. A worn battery can also be the cause.";

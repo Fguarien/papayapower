@@ -17,6 +17,7 @@ enum SocleApp {
             ("Fenêtre Détails", "« Plus de détails… » l'ouvre à la place de la fenêtre PapayaPower. Une seule des deux à la fois."),
         ]),
         HelpTopic(title: "Ce que disent les chiffres", symbol: "percent", entries: [
+            ("Le chargeur charge-t-il vraiment ?", "Le bandeau du haut répond, sur la moyenne des cinq dernières minutes. « Branché, mais la batterie se vide » : le chargeur est reconnu, mais le Mac consomme plus qu'il n'apporte, ou la charge se coupe sans cesse. Essayez un autre câble, un autre chargeur, ou fermez ce qui fait travailler le Mac. Une batterie usée peut aussi en être la cause."),
             ("Charge", "Charge actuelle, par rapport à ce que la batterie peut contenir aujourd'hui."),
             ("Santé", "Capacité à pleine charge divisée par la capacité d'origine. 100 % : comme neuve. Sous 80 %, Apple la considère comme usée."),
             ("Cycles", "Un cycle : 100 % de la capacité utilisée, en une ou plusieurs fois. Une batterie de Mac est prévue pour 1000 cycles, 300 à 500 sur les anciens modèles."),

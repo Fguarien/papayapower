@@ -86,6 +86,9 @@ final class AppModel: ObservableObject {
     static let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "0"
 
     @Published var mac: BatterySnapshot?
+    /// Whether the charger really charges this Mac, averaged over a few minutes.
+    @Published var charge: ChargeStatus?
+    private var chargeTracker = ChargeTracker()
     @Published var ios: [BatterySnapshot] = []
     @Published var ups: [UPSSnapshot] = []
     @Published var peripherals: [PeripheralSnapshot] = []
@@ -222,6 +225,7 @@ final class AppModel: ObservableObject {
 
     func refresh() {
         mac = MacBattery.read()
+        charge = mac.map { chargeTracker.add($0) }
         let local = LocalUPS.read()
         let hosts = nutHosts
         if hosts.isEmpty {
@@ -442,8 +446,18 @@ final class AppModel: ObservableObject {
         }
         if source.hasPrefix("ios:"), let d = ios.first(where: { "ios:" + $0.deviceID == source }) { return fromBattery(d) }
         if source.hasPrefix("ups:"), let u = ups.first(where: { "ups:" + $0.id == source }) { return fromUPS(u) }
-        if source == "mac", let m = mac { return fromBattery(m) }
-        if let m = mac { return fromBattery(m) }
+        // This Mac: the averaged state, so the icon does not flip at each reading.
+        func fromMac(_ m: BatterySnapshot) -> MenuBarSubject {
+            var s = fromBattery(m)
+            guard let charge else { return s }
+            s.charging = charge.state == .charging
+            s.draining = charge.state == .draining
+            s.plugged = ![.charging, .draining, .onBattery].contains(charge.state)
+            s.watts = charge.averageWatts
+            s.timeMinutes = charge.remaining(m)?.minutes
+            return s
+        }
+        if let m = mac { return fromMac(m) }
         if let u = ups.first(where: { $0.onBattery == true }) ?? ups.first { return fromUPS(u) }
         if let d = ios.first { return fromBattery(d) }
         return nil

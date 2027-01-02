@@ -7,6 +7,8 @@ struct MenuBarSubject {
     var charging: Bool
     var plugged: Bool
     var upsOnBattery: Bool
+    /// Plugged in, yet the battery is emptying.
+    var draining = false
     var timeMinutes: Int?
     var watts: Double?
     var health: Double?
@@ -23,7 +25,7 @@ struct MenuBarLabel: View {
         HStack(spacing: 4) {
             if showIcon || text(s) == nil {
                 Image(nsImage: BatteryIcon.image(percent: s?.percent, charging: s?.charging ?? false,
-                                                 plugged: s?.plugged ?? false, onUPSBattery: s?.upsOnBattery ?? false))
+                                                 plugged: s?.plugged ?? false, onUPSBattery: s?.upsOnBattery == true || s?.draining == true))
             }
             if let t = text(s) { Text(t).monospacedDigit() }
         }

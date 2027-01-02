@@ -161,8 +161,6 @@
 "Capacité à pleine charge" = "Capacité à pleine charge";
 "Capacité d'origine" = "Capacité d'origine";
 "Température de la batterie" = "Température de la batterie";
-"Charge à" = "Charge à";
-"Décharge à" = "Décharge à";
 "Mode économie d'énergie" = "Mode économie d'énergie";
 "Activé" = "Activé";
 "Désactivé" = "Désactivé";
@@ -348,3 +346,17 @@
 "Chercher dans l'aide" = "Chercher dans l'aide";
 "À autoriser dans Réglages Système, Général, Ouverture." = "À autoriser dans Réglages Système, Général, Ouverture.";
 "Adresse refusée : il faut https, à la maison aussi." = "Adresse refusée : il faut https, à la maison aussi.";
+"Moyenne des dernières minutes" = "Moyenne des dernières minutes";
+"Le Mac consomme plus que ce que le chargeur lui apporte." = "Le Mac consomme plus que ce que le chargeur lui apporte.";
+"Chargeur annoncé : %lld W" = "Chargeur annoncé : %lld W";
+"Coupures de charge depuis une heure : %lld" = "Coupures de charge depuis une heure : %lld";
+"%lld W entrent dans la batterie" = "%lld W entrent dans la batterie";
+"%lld W sortent de la batterie" = "%lld W sortent de la batterie";
+"Branché, mesure en cours…" = "Branché, mesure en cours…";
+"Branché, mais la batterie se vide" = "Branché, mais la batterie se vide";
+"Branché, charge en pause" = "Branché, charge en pause";
+"Branché, batterie pleine" = "Branché, batterie pleine";
+"Dernier relevé" = "Dernier relevé";
+"Aucun courant" = "Aucun courant";
+"Le chargeur charge-t-il vraiment ?" = "Le chargeur charge-t-il vraiment ?";
+"Le bandeau du haut répond, sur la moyenne des cinq dernières minutes. « Branché, mais la batterie se vide » : le chargeur est reconnu, mais le Mac consomme plus qu'il n'apporte, ou la charge se coupe sans cesse. Essayez un autre câble, un autre chargeur, ou fermez ce qui fait travailler le Mac. Une batterie usée peut aussi en être la cause." = "Le bandeau du haut répond, sur la moyenne des cinq dernières minutes. « Branché, mais la batterie se vide » : le chargeur est reconnu, mais le Mac consomme plus qu'il n'apporte, ou la charge se coupe sans cesse. Essayez un autre câble, un autre chargeur, ou fermez ce qui fait travailler le Mac. Une batterie usée peut aussi en être la cause.";

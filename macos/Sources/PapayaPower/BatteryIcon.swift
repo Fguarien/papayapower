@@ -45,7 +45,8 @@ enum BatteryIcon {
         return img
     }
 
-    /// Bolt when charging, plug when on adapter, exclamation mark when a UPS is on battery.
+    /// Bolt when charging, plug when on adapter, exclamation mark when a UPS is on battery
+    /// or when this Mac empties its battery although plugged in.
     private static func symbolPath(charging: Bool, onUPSBattery: Bool, in r: NSRect) -> NSBezierPath {
         let cx = r.midX, cy = r.midY
         if onUPSBattery {

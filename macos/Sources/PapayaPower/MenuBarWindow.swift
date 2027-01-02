@@ -162,14 +162,14 @@ struct MenuMacTab: View {
             .padding(.vertical, 4)
 
             if let b = model.mac {
+                if let c = model.charge { ChargeBanner(status: c) }
                 BatteryBars(b: b)
                 InfoRow(key: tr("Capacité à pleine charge"), value: Fmt.mah(b.fullChargeCapacity))
                 InfoRow(key: tr("Capacité d'origine"), value: Fmt.mah(b.designCapacity))
                 InfoRow(key: tr("Date de fabrication"), value: Fmt.date(b.batteryManufactureDate))
                 InfoRow(key: tr("Cycles de charge"), value: b.cycleCount.map(String.init))
                 InfoRow(key: tr("Température de la batterie"), value: b.temperature.map { String(format: "%.1f °C", $0) })
-                InfoRow(key: (b.batteryWatts ?? 0) > 0.0005 ? tr("Charge à") : tr("Décharge à"),
-                        value: b.batteryWatts.map { "\(Int(abs($0) * 1000)) mW" })
+                InfoRow(key: tr("Dernier relevé"), value: b.batteryWatts.map { ChargeBanner.flow($0) ?? tr("Aucun courant") })
                 InfoRow(key: tr("Mode économie d'énergie"),
                         value: ProcessInfo.processInfo.isLowPowerModeEnabled ? tr("Activé") : tr("Désactivé"))
             } else {
